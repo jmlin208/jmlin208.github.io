@@ -1,0 +1,23 @@
+{
+  "name": "pocket",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check"
+  },
+  "devDependencies": {
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
+    "turbo": "^2.11.13"
+  },
+  "engines": {
+    "node": ">=22.22"
+  },
+  "packageManager": "pnpm@11.15.1"
+}

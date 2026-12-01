@@ -1,0 +1,5 @@
+{
+  "extends": "@pocket/tsconfig/base.json",
+  "include": ["src"],
+  "compilerOptions": { "types": ["vite/client"] }
+}

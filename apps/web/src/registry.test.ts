@@ -1,0 +1,17 @@
+import { describe, expect, it } from "vitest";
+import { findTool, tools } from "./registry";
+
+describe("registry", () => {
+  it("has unique tool ids", () => {
+    const ids = tools.map((tool) => tool.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("finds the json tool", () => {
+    expect(findTool("json")?.name).toBe("JSON Formatter");
+  });
+
+  it("returns undefined for an unknown id", () => {
+    expect(findTool("nope")).toBeUndefined();
+  });
+});

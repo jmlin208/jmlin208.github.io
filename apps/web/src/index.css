@@ -1,0 +1,171 @@
+@import "tailwindcss";
+@source "../../../packages/ui/src";
+@source "../../../tools";
+
+:root {
+  color-scheme: light;
+
+  --paper: hsl(50 25% 96%);
+  --paper-sidebar: hsl(50 25% 94%);
+  --ink: hsl(220 13% 34%);
+  --ink-title: hsl(220 92% 42%);
+  --line: hsl(220 13% 80%);
+
+  --paper-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='4' intercept='-1.5'/%3E%3CfeFuncG type='linear' slope='4' intercept='-1.5'/%3E%3CfeFuncB type='linear' slope='4' intercept='-1.5'/%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --paper-noise-opacity: 0.024;
+}
+
+@layer base {
+  html {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  /* 纸面噪点，盖在所有内容之上 */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    background: var(--paper-noise) 0 0 / 256px;
+    opacity: var(--paper-noise-opacity);
+  }
+}
+
+@media print {
+  body::after {
+    display: none;
+  }
+}
+
+:root {
+  /* 文字 */
+  --ink-strong: hsl(0 0% 0%);
+  --ink-muted: hsl(220 9% 43%);
+  --code-ink: hsl(220 13% 10%);
+
+  /* 强调色 */
+  --accent: hsl(220 92% 42%);
+  --accent-soft: hsl(220 93% 42% / 0.1);
+  --accent-soft-hover: hsl(220 93% 42% / 0.15);
+  --link-underline: hsl(220 93% 42% / 0.2);
+  --link-underline-hover: hsl(220 93% 42% / 0.5);
+  --focus-ring: hsl(220 92% 42% / 0.5);
+
+  /* 线 */
+  --line-soft: hsl(220 13% 90%);
+  --line-strong: hsl(220 13% 70%);
+  --line-field: hsl(220 50% 45% / 0.2);
+  --divider: hsl(220 50% 45% / 0.1);
+
+  /* 面 */
+  --surface: hsl(0 0% 100%);
+  --paper-deep: hsl(50 25% 92%);
+  --paper-hover: hsl(50 25% 88%);
+
+  /* 代码面板 */
+  --code-line: hsl(220 93% 42% / 0.3);
+  --code-shadow: hsl(220 93% 42% / 0.07);
+
+  /* 主按钮 */
+  --primary: hsl(220 60% 95%);
+  --primary-hover: hsl(220 60% 93%);
+  --primary-ink: hsl(220 60% 30%);
+  --primary-line: hsl(220 60% 40% / 0.2);
+  --primary-line-hover: hsl(220 60% 50% / 0.2);
+  --primary-shadow: hsl(220 40% 60% / 0.1);
+
+  /* 快捷键 */
+  --key: hsl(0 0% 94%);
+  --key-line: hsl(0 0% 80%);
+  --key-shadow: hsl(0 0% 90%);
+
+  /* 报错 */
+  --danger: hsl(0 72% 40%);
+  --danger-soft: hsl(0 90% 50% / 0.06);
+  --danger-line: hsl(0 90% 50% / 0.3);
+
+  /* 首页工具卡片 */
+  --card: hsl(220 60% 98% / 0.4);
+  --card-hover: hsl(220 60% 93% / 0.5);
+  --card-line: hsl(220 60% 40% / 0.15);
+  --card-line-hover: hsl(220 60% 50% / 0.2);
+}
+
+/* 标题用系统衬线：macOS 上是 Charter，Windows 上回退到 Georgia */
+@theme {
+  --font-serif: Charter, "Bitstream Charter", Georgia, Cambria, "Times New Roman", serif;
+}
+
+/* 生成 bg-paper、bg-paper-sidebar、text-ink、text-ink-title、border-line */
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-sidebar: var(--paper-sidebar);
+  --color-ink: var(--ink);
+  --color-ink-title: var(--ink-title);
+  --color-line: var(--line);
+
+  --color-ink-strong: var(--ink-strong);
+  --color-ink-muted: var(--ink-muted);
+  --color-code-ink: var(--code-ink);
+
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-hover: var(--accent-soft-hover);
+  --color-link-underline: var(--link-underline);
+  --color-link-underline-hover: var(--link-underline-hover);
+  --color-focus-ring: var(--focus-ring);
+
+  --color-line-soft: var(--line-soft);
+  --color-line-strong: var(--line-strong);
+  --color-line-field: var(--line-field);
+  --color-divider: var(--divider);
+
+  --color-surface: var(--surface);
+  --color-paper-deep: var(--paper-deep);
+  --color-paper-hover: var(--paper-hover);
+
+  --color-code-line: var(--code-line);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-line: var(--primary-line);
+  --color-primary-line-hover: var(--primary-line-hover);
+
+  --color-key: var(--key);
+  --color-key-line: var(--key-line);
+
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-line: var(--danger-line);
+
+  --color-card: var(--card);
+  --color-card-hover: var(--card-hover);
+  --color-card-line: var(--card-line);
+  --color-card-line-hover: var(--card-line-hover);
+
+  --shadow-card: 4px 4px 0 var(--code-shadow);
+  --shadow-card-danger: 4px 4px 0 var(--danger-soft);
+  --inset-shadow-press: inset 0 -2px 0 var(--primary-shadow);
+  --inset-shadow-key: inset 0 -1px 0 var(--key-shadow);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--focus-ring);
+  }
+
+  ::placeholder {
+    color: var(--ink-muted);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+  }
+}

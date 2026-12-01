@@ -1,0 +1,542 @@
+# UI 规范
+
+日期：2026-11-27
+状态：已确认
+
+## 目的
+
+照 [zed.dev/docs](https://zed.dev/docs/) 的风格，给 Pocket 定一套界面规范：颜色、字体、字号、间距、圆角、投影，以及外壳和 JSON 工具用到的组件。
+
+底色、噪点和 `--paper`、`--paper-sidebar`、`--ink`、`--ink-title`、`--line` 五个变量见 [纸质背景设计](paper-background.md)，这里不重复。
+
+每个数值都标了来源：**Zed** 表示取自它的样式表，**推导** 表示 Zed docs 里没有对应的东西，是照它的风格补出来的。
+
+## 风格要点
+
+从 Zed docs 提炼出来、本规范始终遵守的几条：
+
+1. **只有一个强调色**。蓝色既用于标题，也用于链接、选中项、焦点。除了报错用的红色，不再加别的彩色。
+2. **层级靠字体和颜色区分，不靠粗细**。标题用衬线体，全站文字都是 400 字重。
+3. **线条带一点蓝，半透明**，不用纯灰。
+4. **只用硬边投影**。代码面板右下有 4px 偏移的实色投影；按钮和按键底部有 1–2px 内阴影，像实体按键。不用模糊投影。
+5. **圆角很小**。控件 4px，面板直角。
+
+## 考虑过的做法
+
+**字体**
+
+| 做法 | 结果 |
+| --- | --- |
+| 照搬 Zed 的三套字体（正文 iA Writer Quattro、标题 IBM Plex Serif、代码 Lilex） | 最像，但要多加载约 280KB |
+| 只保留正文和标题字体，代码用系统等宽 | 约 80KB |
+| 全部用系统字体（选定） | 不加载任何字体 |
+
+选定全部用系统字体。代价是正文没有了 Quattro 那种接近等宽的打字机感，这是和 Zed 观感差别最大的地方；标题的衬线和整套配色都保留下来了。
+
+**变量怎么组织**
+
+| 做法 | 结果 |
+| --- | --- |
+| 只用语义变量，沿用背景文档的命名（选定） | 变量少，和已定的部分一致；以后要第二个强调色时得再补一组 |
+| 两层：先定色阶，语义变量再引用色阶 | 调色更系统，但现在只有一个强调色，色阶大多用不上 |
+| 直接用 Zed 的变量名 | 最快，但名字是按文档站起的（目录、搜索结果、下载按钮），和背景文档的命名冲突 |
+
+间距、圆角、字号直接用 Tailwind 自带的刻度，本规范只规定用哪几档，不另外定义变量。
+
+## 字体
+
+| 用途 | 字体栈 | macOS 上实际显示 | 来源 |
+| --- | --- | --- | --- |
+| 正文、界面 | Tailwind 默认 `font-sans`（`ui-sans-serif, system-ui, …`） | SF Pro | 推导 |
+| 标题 | `Charter, "Bitstream Charter", Georgia, Cambria, "Times New Roman", serif` | Charter | 推导 |
+| 代码 | Tailwind 默认 `font-mono`（`ui-monospace, SFMono-Regular, Menlo, …`） | SF Mono | Zed 的回退字体栈就是这一串 |
+
+- 标题字体以 IBM Plex Serif（从 Google Fonts 加载，仅用于比较）为参照，在 Chrome 里比过 Georgia、Charter、Iowan Old Style、Palatino。Charter 的笔画粗细和对比度最接近；Georgia 偏粗、对比更强。
+- 不用 New York：Chrome 不开放这个系统字体，`ui-serif` 在 Chrome 里也不生效，只有 Safari 能用。放进字体栈会让同一台 Mac 在两个浏览器里显示不同的字体。
+- Linux 上通常有 Bitstream Charter；Windows 上没有 Charter，会回退到 Georgia。
+- 全站只用 400 字重。表格表头之类真要强调时再用 700。
+
+## 字号与行高
+
+| 用途 | Tailwind | 实际 | 颜色 | 来源 |
+| --- | --- | --- | --- | --- |
+| 页面标题 | `font-serif text-3xl` | 30px / 36px | `--ink-title` | Zed 是 34px，取最接近的档位，给编辑区多留点高度 |
+| 小标题（工具页需要分节时） | `font-serif text-2xl` | 24px / 32px | `--ink-strong` | Zed |
+| 说明文字 | `text-base leading-relaxed` | 16px / 26px | `--ink` | Zed |
+| 界面文字：侧边栏、按钮、输入框、面板标签 | `text-sm` | 14px / 20px | 按组件 | Zed |
+| 代码面板 | `font-mono text-sm leading-relaxed` | 14px / 22.75px | `--code-ink` | 推导：Zed 代码块行高偏紧，JSON 要多看几行，放宽一点 |
+| 快捷键提示 | `font-mono text-xs` | 12px | `--ink-strong` | Zed |
+
+## 颜色
+
+背景文档已有的五个变量不再列出。浅色值是本轮要用的；深色值和背景文档一样，先写好备用，本轮不启用。
+
+**文字**
+
+| 变量 | 用途 | 浅色 | 深色（备用） | 来源 |
+| --- | --- | --- | --- | --- |
+| `--ink-strong` | 小标题、侧边栏项、面板标签 | `hsl(0 0% 0%)` | `hsl(220 13% 95%)` | Zed；深色 Zed 用纯白，降到 95% |
+| `--ink-muted` | 占位符、图标、次要说明 | `hsl(220 9% 43%)` | `hsl(220 10% 52%)` | 推导，见下 |
+| `--code-ink` | 代码文字 | `hsl(220 13% 10%)` | `hsl(220 13% 95%)` | Zed |
+
+Zed 的次要色是中性灰 `#747474`，在纸色上对比度只有 4.3:1，不到 4.5。这里换成同色相的冷灰，对比度 5.0:1，也和 `--ink` 更协调。
+
+**强调色**
+
+| 变量 | 用途 | 浅色 | 深色（备用） | 来源 |
+| --- | --- | --- | --- | --- |
+| `--accent` | 链接、选中项文字、悬停文字、输入框焦点边框 | `hsl(220 92% 42%)` | `hsl(220 93% 75%)` | Zed |
+| `--accent-soft` | 选中项底色、行内代码底色 | `hsl(220 93% 42% / 0.1)` | `hsl(220 93% 42% / 0.25)` | Zed |
+| `--accent-soft-hover` | 图标按钮悬停底色 | `hsl(220 93% 42% / 0.15)` | `hsl(220 93% 42% / 0.4)` | Zed |
+| `--link-underline` | 链接下划线 | `hsl(220 93% 42% / 0.2)` | `hsl(220 92% 80% / 0.4)` | Zed |
+| `--link-underline-hover` | 链接悬停时的下划线 | `hsl(220 93% 42% / 0.5)` | `hsl(220 92% 80% / 0.8)` | Zed |
+| `--focus-ring` | 键盘焦点环 | `hsl(220 92% 42% / 0.5)` | `hsl(220 93% 75% / 0.5)` | 浅色取 Zed；深色推导 |
+
+浅色下 `--accent` 和 `--ink-title` 的值相同，但用途不同，分开保留。
+
+**线**
+
+| 变量 | 用途 | 浅色 | 深色（备用） | 来源 |
+| --- | --- | --- | --- | --- |
+| `--line-soft` | 小标题下划线 | `hsl(220 13% 90%)` | `hsl(220 13% 15%)` | Zed |
+| `--line-strong` | 控件边框悬停 | `hsl(220 13% 70%)` | `hsl(220 13% 40%)` | Zed |
+| `--line-field` | 输入框边框 | `hsl(220 50% 45% / 0.2)` | `hsl(220 90% 80% / 0.1)` | Zed 搜索框 |
+| `--divider` | 侧边栏和主区域之间的分隔线 | `hsl(220 50% 45% / 0.1)` | `hsl(220 13% 12%)` | Zed |
+
+背景文档里 `--line` 写的是"边框、分隔线"。Zed 的区域分隔其实用的是更淡的蓝色半透明线，所以这里把区域分隔交给 `--divider`，`--line` 只用于控件边框（次按钮）。
+
+**面**
+
+| 变量 | 用途 | 浅色 | 深色（备用） | 来源 |
+| --- | --- | --- | --- | --- |
+| `--surface` | 输入框、代码面板底色 | `hsl(0 0% 100%)` | `hsl(220 13% 5%)` | Zed |
+| `--paper-deep` | 次按钮底色 | `hsl(50 25% 92%)` | `hsl(220 13% 8%)` | Zed 页面操作按钮 |
+| `--paper-hover` | 次按钮、分组标题悬停 | `hsl(50 25% 88%)` | `hsl(220 13% 11%)` | Zed |
+
+**代码面板**
+
+| 变量 | 用途 | 浅色 | 深色（备用） | 来源 |
+| --- | --- | --- | --- | --- |
+| `--code-line` | 边框 | `hsl(220 93% 42% / 0.3)` | `hsl(220 93% 70% / 0.3)` | Zed |
+| `--code-shadow` | 右下硬投影 | `hsl(220 93% 42% / 0.07)` | `hsl(220 93% 70% / 0.1)` | Zed |
+
+**主按钮**（取自 Zed 的 Download 按钮：浅蓝底、深蓝字，不是实心蓝）
+
+| 变量 | 用途 | 浅色 | 深色（备用） |
+| --- | --- | --- | --- |
+| `--primary` | 底色 | `hsl(220 60% 95%)` | `hsl(220 90% 30% / 0.5)` |
+| `--primary-hover` | 悬停底色 | `hsl(220 60% 93%)` | `hsl(220 90% 50% / 0.4)` |
+| `--primary-ink` | 文字 | `hsl(220 60% 30%)` | `hsl(220 90% 95%)` |
+| `--primary-line` | 边框 | `hsl(220 60% 40% / 0.2)` | `hsl(220 90% 80% / 0.2)` |
+| `--primary-line-hover` | 悬停边框 | `hsl(220 60% 50% / 0.2)` | `hsl(220 90% 80% / 0.4)` |
+| `--primary-shadow` | 底部内阴影 | `hsl(220 40% 60% / 0.1)` | `hsl(220 50% 60% / 0.15)` |
+
+**快捷键**（取自 Zed 的 kbd）
+
+| 变量 | 用途 | 浅色 | 深色（备用） |
+| --- | --- | --- | --- |
+| `--key` | 底色 | `hsl(0 0% 94%)` | `hsl(220 20% 10%)` |
+| `--key-line` | 边框 | `hsl(0 0% 80%)` | `hsl(220 13% 20%)` |
+| `--key-shadow` | 底部内阴影 | `hsl(0 0% 90%)` | `hsl(220 13% 20%)` |
+
+**报错**（Zed docs 只有一个报错提示的边框色，其余照它的警告框推导：浅色边、极淡的底、深色字）
+
+| 变量 | 用途 | 浅色 | 深色（备用） | 来源 |
+| --- | --- | --- | --- | --- |
+| `--danger` | 报错文字 | `hsl(0 72% 40%)` | `hsl(0 90% 80%)` | 推导 |
+| `--danger-soft` | 报错时的投影 | `hsl(0 90% 50% / 0.06)` | `hsl(0 90% 60% / 0.1)` | 推导 |
+| `--danger-line` | 报错边框 | `hsl(0 90% 50% / 0.3)` | `hsl(0 90% 80% / 0.3)` | Zed |
+
+**首页工具卡片**（取自 Zed 页面底部的翻页按钮）
+
+| 变量 | 用途 | 浅色 | 深色（备用） |
+| --- | --- | --- | --- |
+| `--card` | 底色 | `hsl(220 60% 98% / 0.4)` | `hsl(220 90% 95% / 0.01)` |
+| `--card-hover` | 悬停底色 | `hsl(220 60% 93% / 0.5)` | `hsl(220 90% 50% / 0.05)` |
+| `--card-line` | 边框 | `hsl(220 60% 40% / 0.15)` | `hsl(220 90% 90% / 0.05)` |
+| `--card-line-hover` | 悬停边框 | `hsl(220 60% 50% / 0.2)` | `hsl(220 90% 80% / 0.2)` |
+
+**对比度**（浅色，按 WCAG 公式计算，不含噪点层）
+
+| 组合 | 对比度 |
+| --- | --- |
+| `--ink` / 纸色 | 7.2 |
+| `--ink-muted` / 纸色 | 5.0 |
+| `--accent` / 纸色 | 6.8 |
+| `--accent` / 侧边栏选中底 | 5.6 |
+| `--primary-ink` / `--primary` | 9.1 |
+| `--danger` / `--surface` | 7.0 |
+
+全部高于 4.5。
+
+## 间距与尺寸
+
+只用下面这几档，不写任意值。唯一的例外是行内代码，它的尺寸要跟随周围字号，用 em。
+
+| Tailwind | 像素 | 用在 |
+| --- | --- | --- |
+| `1` | 4px | 分组标题左右内边距、快捷键左右内边距 |
+| `1.5` | 6px | 按钮里图标和文字的间距 |
+| `2` | 8px | 控件左右内边距、面板标签和面板之间 |
+| `3` | 12px | 代码面板内边距 |
+| `4` | 16px | 侧边栏内边距、标题和说明之间 |
+| `6` | 24px | 两个面板之间、品牌名和导航之间 |
+| `8` | 32px | 主区域内边距、说明和工具区之间（Zed 正文区就是 32px） |
+
+| 尺寸 | 值 | 来源 |
+| --- | --- | --- |
+| 侧边栏宽 | 240px（`w-60`） | 推导：Zed 是 280px，Pocket 的工具名短，省下空间给两栏编辑区 |
+| 按钮、输入框高 | 28px（`h-7`） | Zed |
+| 图标按钮 | 28×28（`size-7`） | Zed |
+| 图标 | 16px（`size-4`） | 推导 |
+| 说明文字最大宽度 | 672px（`max-w-2xl`） | Zed 正文宽 690px，取最接近的档位 |
+
+## 圆角
+
+| Tailwind | 值 | 用在 | 来源 |
+| --- | --- | --- | --- |
+| `rounded-none` | 0 | 代码面板 | Zed |
+| `rounded-xs` | 2px | 导航项、分组标题、行内代码 | Zed 分组标题 2px、行内代码 3px、导航项直角，统一成 2px |
+| `rounded-sm` | 4px | 按钮、输入框、快捷键 | Zed |
+
+不用更大的圆角。
+
+## 投影
+
+| 名称 | 值 | 用在 |
+| --- | --- | --- |
+| `shadow-card` | `4px 4px 0 var(--code-shadow)` | 代码面板 |
+| `shadow-card-danger` | `4px 4px 0 var(--danger-soft)` | 报错状态的代码面板 |
+| `inset-shadow-press` | `inset 0 -2px 0 var(--primary-shadow)` | 主按钮 |
+| `inset-shadow-key` | `inset 0 -1px 0 var(--key-shadow)` | 快捷键 |
+
+都来自 Zed，只有 `shadow-card-danger` 是推导的。没有模糊投影。
+
+## 动效
+
+- 颜色、底色、边框、投影的过渡：100ms（`transition-colors duration-100`，涉及投影时用 `transition-all`）。取自 Zed。
+- 分组标题的展开箭头旋转：200ms。取自 Zed。
+- 系统开启"减少动态效果"时，取消所有过渡。
+
+## 层级
+
+背景文档把 z-index 规范留到了后面，这里补上。
+
+| 用途 | z-index |
+| --- | --- |
+| 普通内容 | 不设 |
+| 吸顶元素 | `z-10` |
+| 下拉、浮层 | `z-20` |
+| 对话框 | `z-30` |
+| 消息提示 | `z-40` |
+| 纸面噪点层 | `9999`（背景文档已定，始终最高） |
+
+## 焦点与禁用
+
+- **键盘焦点**：按钮、链接、导航项在 `:focus-visible` 时显示 3px 的 `--focus-ring` 外框。取自 Zed。
+- **输入框和代码面板**：聚焦时不显示外框，边框换成 `--accent`。原因是文本框用鼠标点进去也会触发 `:focus-visible`，大块编辑区套 3px 外框太重。这一条是推导的。
+- **禁用**：`opacity-50`、`cursor-not-allowed`，悬停时不变化。推导。
+
+## 布局
+
+```
+┌──────────────────┬─────────────────────────────────────────────────────┐
+│ Pocket       (1) │ JSON Formatter                                  (3) │
+│                  │ Format and validate JSON.                       (4) │
+│                  │                                                     │
+│ JSON         (2) │ Input                     Output                    │
+│                  │ ┌───────────────────────┐ ┌───────────────────────┐ │
+│                  │ │ {"id": 1}             │ │ {                     │ │
+│                  │ │                       │ │   "id": 1             │ │
+│                  │ │                       │ │ }                     │ │
+│                  │ └───────────────────────┘ └───────────────────────┘ │
+│                  │  (5)                                                │
+└──────────────────┴─────────────────────────────────────────────────────┘
+```
+
+1. 品牌名：`font-serif text-xl`，`--ink-strong`。推导，Zed docs 这个位置放的是 logo。
+2. 当前工具：蓝字，底色是 10% 透明度的蓝。
+3. 页面标题：衬线 30px，`--ink-title`。
+4. 说明：16px，`--ink`。
+5. 代码面板：白底、蓝色细边、右下角 4px 实色投影。
+
+- **侧边栏**：`--paper-sidebar` 底色，右边一条 `--divider` 分隔线，内边距 16px。占满视口高度，内容多了自己滚动。
+- **主区域**：内边距 32px，不限宽（两栏编辑区需要宽度），只有说明文字限宽。
+- **两栏**：`grid-cols-2`，间距 24px。`md` 以下改成上下排列（实施计划已定）。
+- **窄屏**：侧边栏保持原样，不做抽屉菜单。实施计划里没有这部分，自用站点以桌面为主。
+
+## 组件
+
+本轮外壳和 JSON 工具用到的有：侧边栏导航项、页面标题与说明、代码面板、首页工具卡片、链接。
+按钮、输入框、快捷键、行内代码、分组标题和小标题先把样式定好，等有工具用到时再实现。
+
+### 侧边栏导航项
+
+| 状态 | 样式 |
+| --- | --- |
+| 默认 | `text-sm`、`--ink-strong`，`px-2 py-1`，`rounded-xs`，整行可点 |
+| 悬停 | 只把文字换成 `--accent`，底色不变（Zed 的做法） |
+| 当前 | 文字 `--accent`，底色 `--accent-soft` |
+
+项与项之间不留间距，每行约 28px 高，和 Zed 的行距接近。
+
+### 分组标题（工具多了再用）
+
+`text-sm`、`--accent`，高 32px，`px-1`，`rounded-xs`。悬停时底色变 `--paper-hover`。右侧有一个 `❯`，60% 不透明度，展开时旋转 90°。
+
+### 页面标题与说明
+
+- 标题：见"字号与行高"。
+- 说明：标题下方 16px，`max-w-2xl`。
+- 小标题（需要分节时）：上方留 36px，底部 10px 内边距加一条 `--line-soft` 线。取自 Zed 的 h2。
+
+### 按钮
+
+所有按钮：高 28px、`text-sm`、`px-2`、`rounded-sm`，带图标时图标和文字间距 6px。
+
+| 类型 | 默认 | 悬停 |
+| --- | --- | --- |
+| 主按钮 | 底 `--primary`，字 `--primary-ink`，1px `--primary-line` 边，`inset-shadow-press` | 底 `--primary-hover`，边 `--primary-line-hover`，去掉内阴影，像被按下去 |
+| 次按钮 | 底 `--paper-deep`，字 `--ink`，1px `--line` 边 | 底 `--paper-hover`，边 `--line-strong` |
+| 图标按钮 | 28×28，无底无边，图标 `--ink-muted` | 图标 `--ink-strong`，底 `--accent-soft-hover` |
+
+一个页面最多一个主按钮。
+
+### 输入框（单行）
+
+高 28px，`px-2`，`text-sm`，底 `--surface`，1px `--line-field` 边，`rounded-sm`。占位符 `--ink-muted`。聚焦时边框换成 `--accent`。取自 Zed 的搜索框。
+
+### 代码面板
+
+JSON 工具的输入和输出都用它。
+
+- **外观**：底 `--surface`，1px `--code-line` 边，直角，`shadow-card`，内边距 12px。文字 `font-mono text-sm leading-relaxed`，颜色 `--code-ink`。
+- **面板标签**：在面板上方，和面板间隔 8px，`text-sm`、`--ink-strong`。右侧留给以后的操作按钮，本轮不放。
+- **可编辑**（输入）：聚焦时边框换成 `--accent`；光标颜色 `--accent`；不允许拖拽改变大小。
+- **只读**（输出）：外观相同，文字可以选中。
+- **空状态**：占位符，`--ink-muted`。
+- **报错状态**：只出现在输出面板上，输入面板不变。报错信息替换掉输出内容。面板底色仍是 `--surface`，只把边框换成 `--danger-line`、投影换成 `shadow-card-danger`，不铺淡红底，免得整块面板发粉。报错信息用 `font-sans text-sm`，颜色 `--danger`。报错是一句话，不是代码，所以不用等宽字体。
+- **加载中**：工具界面按需加载时显示的 `Loading…` 用 `text-sm`、`--ink-muted`。
+
+### 首页工具卡片
+
+首页每个工具一张卡片，点进对应工具。样式取自 Zed docs 页面底部的"上一页 / 下一页"按钮，那是 Zed 里唯一一种可点击的块状链接。
+
+- 底 `--card`，1px `--card-line` 边，`rounded-sm`，内边距 16px。
+- 工具名 `text-base`、`--accent`；简介在下方 4px，`text-sm`、`--ink`。
+- 悬停：底 `--card-hover`，边 `--card-line-hover`。
+- 卡片之间间距 16px。卡片宽度留给实施阶段。
+
+### 行内代码
+
+`font-mono`，字号 0.875em，`--code-ink`，底 `--accent-soft`，内边距 0.1em 0.3em，`rounded-xs`。取自 Zed。
+
+### 快捷键
+
+`font-mono text-xs`，`--ink-strong`，底 `--key`，1px `--key-line` 边，`rounded-sm`，`px-1`，`inset-shadow-key`。
+
+### 链接
+
+文字 `--accent`，下划线颜色 `--link-underline`；悬停时只把下划线加深到 `--link-underline-hover`。取自 Zed。
+
+## 接入（Tailwind 4）
+
+写在 `apps/web/src/index.css`，接在背景文档那一段后面。下面的 `@theme inline` 并入背景文档里已有的那一段。
+
+```css
+:root {
+  /* 文字 */
+  --ink-strong: hsl(0 0% 0%);
+  --ink-muted: hsl(220 9% 43%);
+  --code-ink: hsl(220 13% 10%);
+
+  /* 强调色 */
+  --accent: hsl(220 92% 42%);
+  --accent-soft: hsl(220 93% 42% / 0.1);
+  --accent-soft-hover: hsl(220 93% 42% / 0.15);
+  --link-underline: hsl(220 93% 42% / 0.2);
+  --link-underline-hover: hsl(220 93% 42% / 0.5);
+  --focus-ring: hsl(220 92% 42% / 0.5);
+
+  /* 线 */
+  --line-soft: hsl(220 13% 90%);
+  --line-strong: hsl(220 13% 70%);
+  --line-field: hsl(220 50% 45% / 0.2);
+  --divider: hsl(220 50% 45% / 0.1);
+
+  /* 面 */
+  --surface: hsl(0 0% 100%);
+  --paper-deep: hsl(50 25% 92%);
+  --paper-hover: hsl(50 25% 88%);
+
+  /* 代码面板 */
+  --code-line: hsl(220 93% 42% / 0.3);
+  --code-shadow: hsl(220 93% 42% / 0.07);
+
+  /* 主按钮 */
+  --primary: hsl(220 60% 95%);
+  --primary-hover: hsl(220 60% 93%);
+  --primary-ink: hsl(220 60% 30%);
+  --primary-line: hsl(220 60% 40% / 0.2);
+  --primary-line-hover: hsl(220 60% 50% / 0.2);
+  --primary-shadow: hsl(220 40% 60% / 0.1);
+
+  /* 快捷键 */
+  --key: hsl(0 0% 94%);
+  --key-line: hsl(0 0% 80%);
+  --key-shadow: hsl(0 0% 90%);
+
+  /* 报错 */
+  --danger: hsl(0 72% 40%);
+  --danger-soft: hsl(0 90% 50% / 0.06);
+  --danger-line: hsl(0 90% 50% / 0.3);
+
+  /* 首页工具卡片 */
+  --card: hsl(220 60% 98% / 0.4);
+  --card-hover: hsl(220 60% 93% / 0.5);
+  --card-line: hsl(220 60% 40% / 0.15);
+  --card-line-hover: hsl(220 60% 50% / 0.2);
+}
+
+/* 标题用系统衬线：macOS 上是 Charter，Windows 上回退到 Georgia */
+@theme {
+  --font-serif: Charter, "Bitstream Charter", Georgia, Cambria, "Times New Roman", serif;
+}
+
+@theme inline {
+  --color-ink-strong: var(--ink-strong);
+  --color-ink-muted: var(--ink-muted);
+  --color-code-ink: var(--code-ink);
+
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-hover: var(--accent-soft-hover);
+  --color-link-underline: var(--link-underline);
+  --color-link-underline-hover: var(--link-underline-hover);
+  --color-focus-ring: var(--focus-ring);
+
+  --color-line-soft: var(--line-soft);
+  --color-line-strong: var(--line-strong);
+  --color-line-field: var(--line-field);
+  --color-divider: var(--divider);
+
+  --color-surface: var(--surface);
+  --color-paper-deep: var(--paper-deep);
+  --color-paper-hover: var(--paper-hover);
+
+  --color-code-line: var(--code-line);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-line: var(--primary-line);
+  --color-primary-line-hover: var(--primary-line-hover);
+
+  --color-key: var(--key);
+  --color-key-line: var(--key-line);
+
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-line: var(--danger-line);
+
+  --color-card: var(--card);
+  --color-card-hover: var(--card-hover);
+  --color-card-line: var(--card-line);
+  --color-card-line-hover: var(--card-line-hover);
+
+  --shadow-card: 4px 4px 0 var(--code-shadow);
+  --shadow-card-danger: 4px 4px 0 var(--danger-soft);
+  --inset-shadow-press: inset 0 -2px 0 var(--primary-shadow);
+  --inset-shadow-key: inset 0 -1px 0 var(--key-shadow);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--focus-ring);
+  }
+
+  ::placeholder {
+    color: var(--ink-muted);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+  }
+}
+```
+
+### 深色（备用，本轮不启用）
+
+并入背景文档里深色那一段的 `:root`：
+
+```css
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink-strong: hsl(220 13% 95%);
+    --ink-muted: hsl(220 10% 52%);
+    --code-ink: hsl(220 13% 95%);
+
+    --accent: hsl(220 93% 75%);
+    --accent-soft: hsl(220 93% 42% / 0.25);
+    --accent-soft-hover: hsl(220 93% 42% / 0.4);
+    --link-underline: hsl(220 92% 80% / 0.4);
+    --link-underline-hover: hsl(220 92% 80% / 0.8);
+    --focus-ring: hsl(220 93% 75% / 0.5);
+
+    --line-soft: hsl(220 13% 15%);
+    --line-strong: hsl(220 13% 40%);
+    --line-field: hsl(220 90% 80% / 0.1);
+    --divider: hsl(220 13% 12%);
+
+    --surface: hsl(220 13% 5%);
+    --paper-deep: hsl(220 13% 8%);
+    --paper-hover: hsl(220 13% 11%);
+
+    --code-line: hsl(220 93% 70% / 0.3);
+    --code-shadow: hsl(220 93% 70% / 0.1);
+
+    --primary: hsl(220 90% 30% / 0.5);
+    --primary-hover: hsl(220 90% 50% / 0.4);
+    --primary-ink: hsl(220 90% 95%);
+    --primary-line: hsl(220 90% 80% / 0.2);
+    --primary-line-hover: hsl(220 90% 80% / 0.4);
+    --primary-shadow: hsl(220 50% 60% / 0.15);
+
+    --key: hsl(220 20% 10%);
+    --key-line: hsl(220 13% 20%);
+    --key-shadow: hsl(220 13% 20%);
+
+    --danger: hsl(0 90% 80%);
+    --danger-soft: hsl(0 90% 60% / 0.1);
+    --danger-line: hsl(0 90% 80% / 0.3);
+
+    --card: hsl(220 90% 95% / 0.01);
+    --card-hover: hsl(220 90% 50% / 0.05);
+    --card-line: hsl(220 90% 90% / 0.05);
+    --card-line-hover: hsl(220 90% 80% / 0.2);
+  }
+}
+```
+
+## Zed 里有、这一轮不用的
+
+以后用到时可以直接参考这些值：
+
+| 东西 | 浅色值 |
+| --- | --- |
+| 浮层 | 底 `#fafafa`，边 `#cccccc`，投影 `0 10px 15px -3px hsl(0 0% 0% / 0.1), 0 4px 6px -4px hsl(0 0% 0% / 0.1)`（Zed 唯一用模糊投影的地方） |
+| 消息提示 | 底 `hsl(220 93% 98%)`，边 `hsl(220 93% 42% / 0.3)`；成功的边 `hsl(120 73% 42% / 0.3)` |
+| 警告框 | 底 `hsl(42 100% 60% / 0.1)`，边 `hsl(25 100% 85%)`，图标 `hsl(42 100% 30%)` |
+| 表格 | 表头底 `hsl(220 50% 90% / 0.4)`，边 `hsl(220 93% 42% / 0.15)`，隔行底 `hsl(220 10% 90% / 0.4)` |
+
+## 留给实施阶段
+
+- 图标库选型。要求是线性图标、16px，和 Zed 一样细。
+- 编辑区的高度。
+- 首页卡片的宽度和排列方式。
+- 是否自定义文字选中色和滚动条样式。
+- 深色模式什么时候启用，和背景文档一致。
