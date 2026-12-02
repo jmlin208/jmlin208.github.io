@@ -1,3 +1,5 @@
+import { describeParseError } from "./describe-error";
+
 export type FormatResult = { ok: true; output: string } | { ok: false; error: string };
 
 const BOM = "﻿";
@@ -50,7 +52,15 @@ export function formatJson(input: string): FormatResult {
   try {
     JSON.parse(text);
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : String(e) };
+    // 原生报错各浏览器不一致且常不带位置，只在 jsonc-parser 没找到错误时兜底
+    const native = e instanceof Error ? e.message : String(e);
+    let described: string | undefined;
+    try {
+      described = describeParseError(text);
+    } catch {
+      // jsonc-parser 是递归实现，嵌套过深会爆栈
+    }
+    return { ok: false, error: described ?? native };
   }
   return { ok: true, output: reindent(text) };
 }

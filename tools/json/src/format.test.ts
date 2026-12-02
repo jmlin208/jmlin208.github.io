@@ -31,10 +31,24 @@ describe("formatJson", () => {
     expect(formatJson('\ufeff{"a":1}')).toEqual({ ok: true, output: '{\n  "a": 1\n}' });
   });
 
-  it("reports the native parse error", () => {
-    const result = formatJson('{"a":}');
+  it("reports the parse error with its position", () => {
+    expect(formatJson('{"a":}')).toEqual({
+      ok: false,
+      error: "Value expected at line 1, column 6",
+    });
+  });
+
+  it("falls back to the native error when locating it overflows the stack", () => {
+    const result = formatJson("[".repeat(100_000));
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.error).not.toBe("");
+  });
+
+  it("counts columns after a leading BOM", () => {
+    expect(formatJson('\ufeff{"a":}')).toEqual({
+      ok: false,
+      error: "Value expected at line 1, column 6",
+    });
   });
 
   it("keeps key order", () => {

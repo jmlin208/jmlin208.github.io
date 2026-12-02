@@ -1,0 +1,97 @@
+import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
+import type { Extension } from "@codemirror/state";
+import { EditorView } from "@codemirror/view";
+import { tags as t } from "@lezer/highlight";
+
+// 颜色全部引用 index.css 的变量，只有一个蓝色强调色
+const highlight = HighlightStyle.define([
+  { tag: t.propertyName, color: "var(--accent)" },
+  { tag: t.string, color: "var(--code-ink)" },
+  { tag: [t.number, t.bool, t.null], color: "var(--ink-muted)" },
+  { tag: [t.brace, t.squareBracket, t.separator], color: "var(--ink-muted)" },
+]);
+
+const theme = EditorView.theme({
+  "&": {
+    height: "100%",
+    color: "var(--code-ink)",
+    backgroundColor: "transparent",
+  },
+  // 焦点由外层 Panel 的边框表现
+  "&.cm-focused": { outline: "none" },
+  ".cm-scroller": { fontFamily: "inherit", lineHeight: "inherit" },
+  ".cm-content": { padding: "12px 0", caretColor: "var(--accent)" },
+  ".cm-line": { padding: "0 12px 0 4px" },
+  ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--accent)" },
+
+  ".cm-gutters": {
+    backgroundColor: "var(--surface)",
+    color: "var(--ink-muted)",
+    border: "none",
+  },
+  ".cm-lineNumbers .cm-gutterElement": { padding: "0 4px 0 12px" },
+  ".cm-foldGutter .cm-gutterElement": { padding: "0 4px", transition: "color 100ms" },
+  ".cm-foldGutter .cm-gutterElement:hover": { color: "var(--ink-strong)" },
+  ".cm-foldPlaceholder": {
+    backgroundColor: "var(--accent-soft)",
+    border: "none",
+    color: "var(--accent)",
+    borderRadius: "2px",
+  },
+
+  ".cm-selectionBackground": { background: "var(--accent-soft)" },
+  "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground": {
+    background: "var(--accent-soft-hover)",
+  },
+  ".cm-searchMatch": { backgroundColor: "var(--accent-soft)" },
+  ".cm-searchMatch-selected": {
+    backgroundColor: "var(--accent-soft-hover)",
+    outline: "1px solid var(--accent)",
+  },
+
+  // 查找面板：照规范的单行输入框和次按钮
+  ".cm-panels": {
+    backgroundColor: "var(--paper-deep)",
+    color: "var(--ink)",
+    fontFamily: "var(--font-sans)",
+  },
+  ".cm-panels-top": { borderBottom: "1px solid var(--line)" },
+  ".cm-panels-bottom": { borderTop: "1px solid var(--line)" },
+  ".cm-panel.cm-search": { padding: "8px 32px 4px 8px" },
+  ".cm-panel.cm-search label": { fontSize: "inherit" },
+  ".cm-panel.cm-search [name=close]": {
+    top: "4px",
+    right: "8px",
+    color: "var(--ink-muted)",
+    cursor: "pointer",
+  },
+  ".cm-textfield": {
+    height: "28px",
+    padding: "0 8px",
+    fontSize: "inherit",
+    backgroundColor: "var(--surface)",
+    border: "1px solid var(--line-field)",
+    borderRadius: "4px",
+    outline: "none",
+    transition: "border-color 100ms",
+  },
+  ".cm-textfield:focus": { borderColor: "var(--accent)" },
+  ".cm-button": {
+    height: "28px",
+    padding: "0 8px",
+    fontSize: "inherit",
+    backgroundImage: "none",
+    backgroundColor: "var(--paper-deep)",
+    border: "1px solid var(--line)",
+    borderRadius: "4px",
+    cursor: "pointer",
+    transition: "background-color 100ms, border-color 100ms",
+  },
+  ".cm-button:hover": {
+    backgroundColor: "var(--paper-hover)",
+    borderColor: "var(--line-strong)",
+  },
+  ".cm-button:active": { backgroundImage: "none" },
+});
+
+export const editorTheme: Extension = [theme, syntaxHighlighting(highlight)];

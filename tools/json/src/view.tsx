@@ -1,5 +1,6 @@
 import { useDeferredValue, useMemo, useState } from "react";
 import { Panel, Textarea } from "@pocket/ui";
+import { CodeView } from "./CodeView";
 import { formatJson } from "./format";
 
 export default function JsonView() {
@@ -20,14 +21,12 @@ export default function JsonView() {
         />
       </Panel>
       <Panel title="Output" error={!result.ok}>
-        {result.ok ? (
-          <pre className="size-full overflow-auto p-3 font-mono text-sm leading-relaxed text-code-ink">
-            {result.output}
-          </pre>
-        ) : (
+        {!result.ok ? (
           <p role="alert" className="p-3 font-sans text-sm text-danger">
             {result.error}
           </p>
+        ) : result.output === "" ? null : (
+          <CodeView value={result.output} />
         )}
       </Panel>
     </div>

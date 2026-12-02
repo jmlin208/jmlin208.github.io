@@ -313,8 +313,22 @@ JSON 工具的输入和输出都用它。
 - **外观**：底 `--surface`，1px `--code-line` 边，直角，`shadow-card`，内边距 12px。文字 `font-mono text-sm leading-relaxed`，颜色 `--code-ink`。
 - **面板标签**：在面板上方，和面板间隔 8px，`text-sm`、`--ink-strong`。右侧留给以后的操作按钮，本轮不放。
 - **可编辑**（输入）：聚焦时边框换成 `--accent`；光标颜色 `--accent`；不允许拖拽改变大小。
-- **只读**（输出）：外观相同，文字可以选中。
-- **空状态**：占位符，`--ink-muted`。
+- **只读**（输出）：外观相同，文字可以选中。用 CodeMirror 只读模式展示，带行号和折叠箭头，聚焦时边框同样换成 `--accent`。
+- **语法高亮**（输出）：只用强调蓝和墨色深浅，不加别的彩色。主题直接引用下面这些 CSS 变量。
+
+  | 内容 | 颜色 |
+  | --- | --- |
+  | 键 | `--accent` |
+  | 字符串 | `--code-ink` |
+  | 数字、`true`、`false`、`null` | `--ink-muted` |
+  | 括号、逗号、冒号 | `--ink-muted` |
+  | 行号、折叠箭头 | `--ink-muted`，悬停 `--ink-strong` |
+  | 折叠占位 `…` | 底 `--accent-soft`，字 `--accent` |
+  | 选区 | `--accent-soft`，聚焦时 `--accent-soft-hover` |
+  | 查找命中 | `--accent-soft`；当前命中 `--accent-soft-hover` 加 1px `--accent` 描边 |
+
+  查找面板（Cmd/Ctrl+F）沿用"输入框（单行）"和"次按钮"的样式，底 `--paper-deep`。
+- **空状态**：占位符，`--ink-muted`。输出为空时面板留白，不显示行号。
 - **报错状态**：只出现在输出面板上，输入面板不变。报错信息替换掉输出内容。面板底色仍是 `--surface`，只把边框换成 `--danger-line`、投影换成 `shadow-card-danger`，不铺淡红底，免得整块面板发粉。报错信息用 `font-sans text-sm`，颜色 `--danger`。报错是一句话，不是代码，所以不用等宽字体。
 - **加载中**：工具界面按需加载时显示的 `Loading…` 用 `text-sm`、`--ink-muted`。
 
