@@ -27,7 +27,7 @@ pnpm --filter @pocket/tool-json exec vitest run src/format.test.ts -t "keeps key
 ## 架构
 
 ```
-apps/web          @pocket/web        站点外壳：侧边栏、路由、工具注册表
+apps/web          @pocket/web        站点外壳：header、路由、工具注册表
 tools/<name>      @pocket/tool-<name> 一个工具一个包
 packages/ui       @pocket/ui         外壳和工具共用的基础组件
 packages/tsconfig @pocket/tsconfig   共享 TS 配置
@@ -37,10 +37,10 @@ packages/tsconfig @pocket/tsconfig   共享 TS 配置
 
 **工具包的两个入口**（参照 `tools/json`）：
 
-- `.`：导出 `meta`（`id`、`name`、`description`）和纯逻辑。侧边栏和首页会立刻加载它，所以这里不能引入 view 或任何重依赖。
+- `.`：导出 `meta`（`id`、`name`、`description`）和纯逻辑。header 和首页会立刻加载它，所以这里不能引入 view 或任何重依赖。
 - `./view`：默认导出 React 组件，进入该工具时才通过 `lazy()` 加载，保证各工具代码不进首屏。
 
-**注册表** `apps/web/src/registry.ts` 是唯一登记处：每个工具一行，展开 `meta` 再加 `View: lazy(() => import("<包名>/view"))`。路由是 `/tools/:toolId`，`ToolPage` 用 `meta` 渲染标题和说明，再在 `Suspense` 里挂载 `View`。工具的 view 只管标题下面的工作区。
+**注册表** `apps/web/src/registry.ts` 是唯一登记处：每个工具一行，展开 `meta` 再加 `View: lazy(() => import("<包名>/view"))`。路由是 `/tools/:toolId`，header 用 `meta` 显示工具名，`ToolPage` 渲染说明，再在 `Suspense` 里挂载 `View`。工具的 view 只管说明下面的工作区。
 
 添加新工具：复制 `tools/json` 的 `package.json`（exports、peerDependencies、scripts）和 `tsconfig.json` → 在 `apps/web/package.json` 的 `dependencies` 加上 `workspace:*` 并 `pnpm install` → 在注册表加一行。`registry.test.ts` 会检查 id 不重复。
 

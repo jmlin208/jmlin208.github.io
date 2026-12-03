@@ -6,7 +6,6 @@
   color-scheme: light;
 
   --paper: hsl(50 25% 96%);
-  --paper-sidebar: hsl(50 25% 94%);
   --ink: hsl(220 13% 34%);
   --ink-title: hsl(220 92% 42%);
   --line: hsl(220 13% 80%);
@@ -98,10 +97,9 @@
   --font-serif: Charter, "Bitstream Charter", Georgia, Cambria, "Times New Roman", serif;
 }
 
-/* 生成 bg-paper、bg-paper-sidebar、text-ink、text-ink-title、border-line */
+/* 生成 bg-paper、text-ink、text-ink-title、border-line */
 @theme inline {
   --color-paper: var(--paper);
-  --color-paper-sidebar: var(--paper-sidebar);
   --color-ink: var(--ink);
   --color-ink-title: var(--ink-title);
   --color-line: var(--line);

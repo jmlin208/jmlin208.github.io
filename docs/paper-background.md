@@ -30,9 +30,8 @@
 | 变量 | 用途 | 浅色 | 深色（备用） |
 | --- | --- | --- | --- |
 | `--paper` | 页面底色 | `hsl(50 25% 96%)` | `hsl(220 13% 7.5%)` |
-| `--paper-sidebar` | 侧边栏底色 | `hsl(50 25% 94%)` | `hsl(220 13% 6.5%)` |
 | `--ink` | 正文 | `hsl(220 13% 34%)` | `hsl(220 14% 70%)` |
-| `--ink-title` | 一级标题 | `hsl(220 92% 42%)` | `hsl(220 92% 80%)` |
+| `--ink-title` | 页面大标题（首页、404） | `hsl(220 92% 42%)` | `hsl(220 92% 80%)` |
 | `--line` | 边框、分隔线 | `hsl(220 13% 80%)` | `hsl(220 13% 20%)` |
 
 - 底色只带一点暖（色相 50，饱和度 25%），文字用冷调蓝灰。冷色的字把底色衬得像纸，所以底色本身不需要更暖。
@@ -77,11 +76,11 @@ SVG 源码如下。改参数后按 `<`→`%3C`、`>`→`%3E`、`#`→`%23`、`%`
 
 ```
 最上  噪点层  body::after，fixed，铺满视口，不响应鼠标
-      内容    侧边栏、输入框等，各自的背景
+      内容    输入框、代码面板等，各自的背景
 最下  底色    html 背景
 ```
 
-- **噪点盖在内容上面**（和 Zed 一致）。侧边栏、输入框有自己的不透明背景，噪点放在下面会被挡住，只剩主区域有颗粒，看起来不统一。
+- **噪点盖在内容上面**（和 Zed 一致）。输入框、代码面板有自己的不透明背景，噪点放在下面会被挡住，只剩主区域有颗粒，看起来不统一。
   2.4% 的不透明度对文字可读性的影响可以忽略。
 - **噪点层的 z-index 要高于所有浮层**。以后定 z-index 规范时，把它放在最顶层。
 - 用 `position: fixed` 的伪元素，不用 `background-attachment: fixed`，后者在移动端滚动时会卡。
@@ -98,7 +97,6 @@ SVG 源码如下。改参数后按 `<`→`%3C`、`>`→`%3E`、`#`→`%23`、`%`
   color-scheme: light;
 
   --paper: hsl(50 25% 96%);
-  --paper-sidebar: hsl(50 25% 94%);
   --ink: hsl(220 13% 34%);
   --ink-title: hsl(220 92% 42%);
   --line: hsl(220 13% 80%);
@@ -107,10 +105,9 @@ SVG 源码如下。改参数后按 `<`→`%3C`、`>`→`%3E`、`#`→`%23`、`%`
   --paper-noise-opacity: 0.024;
 }
 
-/* 生成 bg-paper、bg-paper-sidebar、text-ink、text-ink-title、border-line */
+/* 生成 bg-paper、text-ink、text-ink-title、border-line */
 @theme inline {
   --color-paper: var(--paper);
-  --color-paper-sidebar: var(--paper-sidebar);
   --color-ink: var(--ink);
   --color-ink-title: var(--ink-title);
   --color-line: var(--line);
@@ -153,7 +150,6 @@ SVG 源码如下。改参数后按 `<`→`%3C`、`>`→`%3E`、`#`→`%23`、`%`
     color-scheme: dark;
 
     --paper: hsl(220 13% 7.5%);
-    --paper-sidebar: hsl(220 13% 6.5%);
     --ink: hsl(220 14% 70%);
     --ink-title: hsl(220 92% 80%);
     --line: hsl(220 13% 20%);
