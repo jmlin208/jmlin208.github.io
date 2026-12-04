@@ -1,10 +1,14 @@
 import { meta as jsonMeta } from "@pocket/tool-json";
 import { lazy, type ComponentType, type LazyExoticComponent } from "react";
 
+// Max body width on the tool page: 768px / 1152px / unlimited.
+export type ToolWidth = "small" | "middle" | "full";
+
 export interface ToolMeta {
   id: string;
   name: string;
   description: string;
+  width: ToolWidth;
 }
 
 export interface ToolEntry extends ToolMeta {

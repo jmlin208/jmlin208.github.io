@@ -36,6 +36,19 @@ describe("app shell", () => {
     expect(h1Count).toBe(1);
   });
 
+  it("tool page: body is centered and capped at the tool's width tier", () => {
+    const { main } = render("/tools/json");
+    expect(main).toContain("mx-auto");
+    expect(main).toContain("max-w-6xl");
+  });
+
+  it("home and 404 are not width-capped", () => {
+    for (const path of ["/", "/tools/nope"]) {
+      const { main } = render(path);
+      expect(main).not.toMatch(/max-w-(3xl|6xl)/);
+    }
+  });
+
   it("unknown tool: header shows only the brand", () => {
     const { header, main, h1Count } = render("/tools/nope");
     expect(header).not.toContain("<h1");

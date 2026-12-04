@@ -37,7 +37,7 @@ packages/tsconfig @pocket/tsconfig   共享 TS 配置
 
 **工具包的两个入口**（参照 `tools/json`）：
 
-- `.`：导出 `meta`（`id`、`name`、`description`）和纯逻辑。header 和首页会立刻加载它，所以这里不能引入 view 或任何重依赖。
+- `.`：导出 `meta`（`id`、`name`、`description`、`width`）和纯逻辑。header 和首页会立刻加载它，所以这里不能引入 view 或任何重依赖。`width` 取 `small` / `middle` / `full`，决定工具页 body 的最大宽度（768px / 1152px / 不限），首页和 404 不受影响。
 - `./view`：默认导出 React 组件，进入该工具时才通过 `lazy()` 加载，保证各工具代码不进首屏。
 
 **注册表** `apps/web/src/registry.ts` 是唯一登记处：每个工具一行，展开 `meta` 再加 `View: lazy(() => import("<包名>/view"))`。路由是 `/tools/:toolId`，header 用 `meta` 显示工具名，`ToolPage` 渲染说明，再在 `Suspense` 里挂载 `View`。工具的 view 只管说明下面的工作区。
