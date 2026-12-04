@@ -13,6 +13,7 @@
     "lint": "oxlint -c ../../.oxlintrc.json src"
   },
   "dependencies": {
+    "@codemirror/autocomplete": "catalog:",
     "@codemirror/commands": "catalog:",
     "@codemirror/lang-json": "catalog:",
     "@codemirror/language": "catalog:",
@@ -21,12 +22,15 @@
     "@codemirror/view": "catalog:",
     "@lezer/highlight": "catalog:",
     "@pocket/ui": "workspace:*",
-    "jsonc-parser": "catalog:"
+    "jsonc-parser": "catalog:",
+    "jsonrepair": "catalog:"
   },
   "devDependencies": {
     "@pocket/tsconfig": "workspace:*",
     "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
     "react": "catalog:",
+    "react-dom": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },

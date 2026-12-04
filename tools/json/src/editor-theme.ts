@@ -39,6 +39,17 @@ const theme = EditorView.theme({
     borderRadius: "2px",
   },
 
+  // 默认的聚焦态选择器优先级更高，要一起覆盖
+  ".cm-matchingBracket, &.cm-focused .cm-matchingBracket": {
+    backgroundColor: "var(--accent-soft)",
+    color: "inherit",
+  },
+  ".cm-nonmatchingBracket, &.cm-focused .cm-nonmatchingBracket": {
+    backgroundColor: "transparent",
+    color: "var(--danger)",
+  },
+  ".cm-placeholder": { color: "var(--ink-muted)" },
+
   ".cm-selectionBackground": { background: "var(--accent-soft)" },
   "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground": {
     background: "var(--accent-soft-hover)",

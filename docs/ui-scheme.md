@@ -305,7 +305,16 @@ Zed 的次要色是中性灰 `#747474`，在纸色上对比度只有 4.3:1，不
 | 次按钮 | 底 `--paper-deep`，字 `--ink`，1px `--line` 边 | 底 `--paper-hover`，边 `--line-strong` |
 | 图标按钮 | 28×28，无底无边，图标 `--ink-muted` | 图标 `--ink-strong`，底 `--accent-soft-hover` |
 
-一个页面最多一个主按钮。
+一个页面最多一个主按钮。禁用的按钮照"焦点与禁用"一节：`opacity-50`、`cursor-not-allowed`，悬停不变化。按钮组件在 `packages/ui` 的 `Button`，目前只实现了次按钮。
+
+### 切换按钮组
+
+用于在几个视图之间切换，例如 JSON 工具输出面板的 Editor / Tree / Graph。推导，Zed 没有对应组件。
+
+- 每个按钮：高 28px、`px-2`、`text-sm`、`rounded-sm`，按钮之间 4px，颜色过渡 100ms。外层 `role="group"` 加 `aria-label`，每个按钮带 `aria-pressed`。
+- 选中项：字 `--accent`，底 `--accent-soft`。
+- 未选中项：字 `--ink-muted`。
+- 还没实现的项：`aria-disabled="true"` 加 `title` 提示（如 "Coming soon"），`opacity-50`、`cursor-not-allowed`，点击无反应。不用 `disabled`，因为有的浏览器在禁用按钮上不显示 title 提示。
 
 ### 输入框（单行）
 
@@ -316,10 +325,10 @@ Zed 的次要色是中性灰 `#747474`，在纸色上对比度只有 4.3:1，不
 JSON 工具的输入和输出都用它。
 
 - **外观**：底 `--surface`，1px `--code-line` 边，直角，`shadow-card`，内边距 12px。文字 `font-mono text-sm leading-relaxed`，颜色 `--code-ink`。
-- **面板标签**：在面板上方，和面板间隔 8px，`text-sm`、`--ink-strong`。右侧留给以后的操作按钮，本轮不放。
-- **可编辑**（输入）：聚焦时边框换成 `--accent`；光标颜色 `--accent`；不允许拖拽改变大小。
+- **面板标签**：在面板上方，和面板间隔 8px，`text-sm`、`--ink-strong`。标签行高 28px（和按钮同高），左右面板的顶边因此对齐。右侧放操作按钮（次按钮），输出面板右侧是视图切换（见"切换按钮组"）；操作失败的提示用 `text-sm`、`--danger`，不换行，紧贴在按钮左边，再编辑输入就消失。
+- **可编辑**（输入）：也用 CodeMirror，带行号、折叠和同一套高亮；聚焦时边框换成 `--accent`；光标颜色 `--accent`。Tab 用来缩进（2 个空格），键盘用户按 Esc 再按 Tab 离开编辑器。输入 `{`、`[`、`"` 时自动补全配对符号。
 - **只读**（输出）：外观相同，文字可以选中。用 CodeMirror 只读模式展示，带行号和折叠箭头，聚焦时边框同样换成 `--accent`。
-- **语法高亮**（输出）：只用强调蓝和墨色深浅，不加别的彩色。主题直接引用下面这些 CSS 变量。
+- **语法高亮**（输入和输出）：只用强调蓝和墨色深浅，不加别的彩色。主题直接引用下面这些 CSS 变量。
 
   | 内容 | 颜色 |
   | --- | --- |
@@ -331,6 +340,8 @@ JSON 工具的输入和输出都用它。
   | 折叠占位 `…` | 底 `--accent-soft`，字 `--accent` |
   | 选区 | `--accent-soft`，聚焦时 `--accent-soft-hover` |
   | 查找命中 | `--accent-soft`；当前命中 `--accent-soft-hover` 加 1px `--accent` 描边 |
+  | 配对括号（输入） | 底 `--accent-soft` |
+  | 配不上的括号（输入） | 字 `--danger` |
 
   查找面板（Cmd/Ctrl+F）沿用"输入框（单行）"和"次按钮"的样式，底 `--paper-deep`。
 - **空状态**：占位符，`--ink-muted`。输出为空时面板留白，不显示行号。

@@ -62,4 +62,6 @@ packages/tsconfig @pocket/tsconfig   共享 TS 配置
 
 `JSON.parse` 失败后，`describe-error.ts` 用 jsonc-parser 找第一个错误，生成带行列号的英文报错；合法与否仍只看 `JSON.parse`。
 
-输出区是只读 CodeMirror（`CodeView.tsx` + `editor-theme.ts`），只能从 `./view` 引用，不能进 `.` 入口。主题颜色引用 `index.css` 的 CSS 变量，配色表见 `docs/ui-scheme.md`"代码面板"一节。
+输入和输出都用 CodeMirror：输入是可编辑的 `CodeInput.tsx`，输出是只读的 `CodeView.tsx`，两边的扩展配置都在 `editor-setup.ts`，主题在 `editor-theme.ts`。它们只能从 `./view` 引用，不能进 `.` 入口。主题颜色引用 `index.css` 的 CSS 变量，配色表见 `docs/ui-scheme.md`"代码面板"一节。
+
+输入面板的 Repair 用 jsonrepair 在文本层修复（同样不经过 parse + stringify），修复结果必须能通过 `JSON.parse` 才写回输入框，写回算单独一步撤销。`repair.ts` 只从 `./view` 引用，不从 `.` 导出。
