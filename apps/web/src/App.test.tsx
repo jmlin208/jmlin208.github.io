@@ -27,11 +27,11 @@ describe("app shell", () => {
     expect(h1Count).toBe(1);
   });
 
-  it("tool page: tool name is the header h1, body keeps only the description", () => {
+  it("tool page: tool name is the header h1, body shows neither the name nor the description", () => {
     const { header, main, h1Count } = render("/tools/json");
     expect(header).toContain('href="/"');
     expect(header).toMatch(/<h1[^>]*>JSON Formatter<\/h1>/);
-    expect(main).toContain("Parse and format JSON.");
+    expect(main).not.toContain("Parse and format JSON.");
     expect(main).not.toContain("JSON Formatter");
     expect(h1Count).toBe(1);
   });

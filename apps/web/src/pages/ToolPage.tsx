@@ -18,12 +18,9 @@ export function ToolPage() {
   const { View } = tool;
   return (
     <div className={`mx-auto flex min-h-0 w-full flex-1 flex-col ${widthClass[tool.width]}`}>
-      <p className="max-w-2xl text-base leading-relaxed text-ink">{tool.description}</p>
-      <div className="mt-8 flex min-h-0 flex-1 flex-col">
-        <Suspense fallback={<p className="text-sm text-ink-muted">Loading…</p>}>
-          <View />
-        </Suspense>
-      </div>
+      <Suspense fallback={<p className="text-sm text-ink-muted">Loading…</p>}>
+        <View />
+      </Suspense>
     </div>
   );
 }
