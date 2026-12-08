@@ -9,6 +9,16 @@ const highlight = HighlightStyle.define([
   { tag: t.string, color: "var(--code-ink)" },
   { tag: [t.number, t.bool, t.null], color: "var(--ink-muted)" },
   { tag: [t.brace, t.squareBracket, t.separator], color: "var(--ink-muted)" },
+
+  // Markdown 源码。标记符号和链接地址排在后面，才能盖过标题、链接的蓝色
+  { tag: [t.heading, t.link], color: "var(--accent)" },
+  {
+    tag: [t.processingInstruction, t.url, t.quote, t.labelName, t.contentSeparator, t.comment],
+    color: "var(--ink-muted)",
+  },
+  { tag: t.emphasis, fontStyle: "italic" },
+  { tag: t.strong, fontWeight: "700" },
+  { tag: t.strikethrough, textDecoration: "line-through" },
 ]);
 
 const theme = EditorView.theme({

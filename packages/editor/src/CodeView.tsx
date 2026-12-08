@@ -1,18 +1,24 @@
-import { EditorState } from "@codemirror/state";
+import { EditorState, type Extension } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { useEffect, useRef } from "react";
 import { docChange } from "./doc-change";
-import { outputSetup } from "./editor-setup";
 
-export function CodeView({ value }: { value: string }) {
+type CodeViewProps = {
+  value: string;
+  // 只在挂载时读一次
+  extensions: Extension;
+};
+
+export function CodeView({ value, extensions }: CodeViewProps) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
+  const setup = useRef(extensions);
 
   // 只在挂载时创建一次，内容由下面的 effect 填入和更新
   useEffect(() => {
     const editor = new EditorView({
       parent: host.current!,
-      state: EditorState.create({ extensions: outputSetup }),
+      state: EditorState.create({ extensions: setup.current }),
     });
     view.current = editor;
     return () => {

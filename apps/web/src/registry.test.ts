@@ -11,6 +11,10 @@ describe("registry", () => {
     expect(findTool("json")?.name).toBe("JSON Formatter");
   });
 
+  it("finds the markdown tool", () => {
+    expect(findTool("markdown")?.name).toBe("Markdown Preview");
+  });
+
   it("returns undefined for an unknown id", () => {
     expect(findTool("nope")).toBeUndefined();
   });

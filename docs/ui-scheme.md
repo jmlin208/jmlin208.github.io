@@ -157,6 +157,14 @@ Zed 的次要色是中性灰 `#747474`，在纸色上对比度只有 4.3:1，不
 | `--card-line` | 边框 | `hsl(220 60% 40% / 0.15)` | `hsl(220 90% 90% / 0.05)` |
 | `--card-line-hover` | 悬停边框 | `hsl(220 60% 50% / 0.2)` | `hsl(220 90% 80% / 0.2)` |
 
+**表格**（Markdown 预览里的表格；浅色取自 Zed，深色是推导的）
+
+| 变量 | 用途 | 浅色 | 深色（备用） |
+| --- | --- | --- | --- |
+| `--table-head` | 表头底色 | `hsl(220 50% 90% / 0.4)` | `hsl(220 50% 50% / 0.15)` |
+| `--table-line` | 边框 | `hsl(220 93% 42% / 0.15)` | `hsl(220 93% 70% / 0.15)` |
+| `--table-stripe` | 隔行底色 | `hsl(220 10% 90% / 0.4)` | `hsl(220 10% 50% / 0.1)` |
+
 **对比度**（浅色，按 WCAG 公式计算，不含噪点层）
 
 | 组合 | 对比度 |
@@ -309,11 +317,11 @@ Zed 的次要色是中性灰 `#747474`，在纸色上对比度只有 4.3:1，不
 
 ### 切换按钮组
 
-用于在几个视图之间切换，例如 JSON 工具输出面板的 Editor / Tree / Graph。推导，Zed 没有对应组件。
+用于在几个视图之间切换，例如 JSON 工具输出面板的 Editor / Tree / Graph、Markdown 工具的 Split / Preview。推导，Zed 没有对应组件。组件是 `packages/ui` 的 `ToggleGroup`。
 
 - 每个按钮：高 28px、`px-2`、`text-sm`、`rounded-sm`，按钮之间 4px，颜色过渡 100ms。外层 `role="group"` 加 `aria-label`，每个按钮带 `aria-pressed`。
 - 选中项：字 `--accent`，底 `--accent-soft`。
-- 未选中项：字 `--ink-muted`。
+- 未选中项：字 `--ink-muted`，悬停时换成 `--ink-strong`。
 - 还没实现的项：`aria-disabled="true"` 加 `title` 提示（如 "Coming soon"），`opacity-50`、`cursor-not-allowed`，点击无反应。不用 `disabled`，因为有的浏览器在禁用按钮上不显示 title 提示。
 
 ### 输入框（单行）
@@ -322,7 +330,7 @@ Zed 的次要色是中性灰 `#747474`，在纸色上对比度只有 4.3:1，不
 
 ### 代码面板
 
-JSON 工具的输入和输出都用它。
+JSON 工具的输入和输出、Markdown 工具的源码区都用它。CodeMirror 的封装、基础扩展和主题在 `packages/editor`，各工具再加自己的语言、行号等扩展。
 
 - **外观**：底 `--surface`，1px `--code-line` 边，直角，`shadow-card`，内边距 12px。文字 `font-mono text-sm leading-relaxed`，颜色 `--code-ink`。
 - **面板标签**：在面板上方，和面板间隔 8px，`text-sm`、`--ink-strong`。标签行高 28px（和按钮同高），左右面板的顶边因此对齐。右侧放操作按钮（次按钮），输出面板右侧是视图切换（见"切换按钮组"）；操作失败的提示用 `text-sm`、`--danger`，不换行，紧贴在按钮左边，再编辑输入就消失。
@@ -344,6 +352,13 @@ JSON 工具的输入和输出都用它。
   | 配不上的括号（输入） | 字 `--danger` |
 
   查找面板（Cmd/Ctrl+F）沿用"输入框（单行）"和"次按钮"的样式，底 `--paper-deep`。
+- **Markdown 源码**：自动折行，不横向滚动；带行号，不加折叠。着色同样只用蓝和墨色深浅。
+
+  | 内容 | 样式 |
+  | --- | --- |
+  | 标题、链接文字 | `--accent` |
+  | 标记符号（`#`、`*`、`>`、反引号等）、链接地址、引用、代码块语言名、分隔线 | `--ink-muted` |
+  | 强调、加粗、删除线 | 斜体、700 字重、删除线 |
 - **空状态**：占位符，`--ink-muted`。输出为空时面板留白，不显示行号。
 - **报错状态**：只出现在输出面板上，输入面板不变。报错信息替换掉输出内容。面板底色仍是 `--surface`，只把边框换成 `--danger-line`、投影换成 `shadow-card-danger`，不铺淡红底，免得整块面板发粉。报错信息用 `font-sans text-sm`，颜色 `--danger`。报错是一句话，不是代码，所以不用等宽字体。
 - **加载中**：工具界面按需加载时显示的 `Loading…` 用 `text-sm`、`--ink-muted`。
@@ -368,6 +383,33 @@ JSON 工具的输入和输出都用它。
 ### 链接
 
 文字 `--accent`，下划线颜色 `--link-underline`；悬停时只把下划线加深到 `--link-underline-hover`。取自 Zed。
+
+### Markdown 正文
+
+Markdown 工具的预览区用它，照 Zed docs 的正文样式。内容放在代码面板里（白底），内边距 24px，多了在面板里滚动。只看预览时正文最宽 768px（`max-w-3xl`）并居中。
+
+| 元素 | 样式 |
+| --- | --- |
+| h1 | `font-serif text-3xl`，`--ink-title` |
+| h2 | `font-serif text-2xl`，`--ink-strong`，底部 8px 内边距加一条 `--line-soft` 线 |
+| h3、h4、h5 和 h6 | `font-serif`，依次是 `text-xl`、`text-lg`、`text-base`，`--ink-strong` |
+| 段落 | `text-base leading-relaxed`，`--ink` |
+| 块间距 | 块与块之间 16px；h1、h2 上方 32px，h3 到 h6 上方 24px；第一个块顶部不留 |
+| 链接 | 见"链接"；外链在新标签页打开，脚注这类页内链接留在原地 |
+| 加粗、斜体、删除线 | 700 字重；斜体；删除线加 `--ink-muted` |
+| 列表 | 左缩进 24px，项与项之间 4px，圆点和序号用 `--ink-muted`；任务列表去掉圆点，复选框只读 |
+| 引用 | 左侧 2px `--code-line` 线，左内边距 16px，字 `--ink-muted` |
+| 行内代码 | 见"行内代码" |
+| 代码块 | 底 `--paper`，1px `--code-line` 边，直角，内边距 12px，`font-mono text-sm leading-relaxed`，`--code-ink`，过长时横向滚动。不加投影，外层面板已经有了 |
+| 表格 | `text-sm`，1px `--table-line` 边，单元格 `px-3 py-2`，表头底 `--table-head`，隔行底 `--table-stripe`；太宽时在自己的容器里横向滚动 |
+| 分隔线 | 一条 `--line-soft` 线，上下各 32px |
+| 图片 | 最宽 100% |
+
+- **字重**：加粗和表头用 700。这是"全站 400 字重"的例外：加粗是 Markdown 内容的一部分，不显示出来就丢了信息。
+- **小标题间距**：h2 用规定档位里的 32px 和 8px，没有照搬"页面标题与说明"里取自 Zed 的 36px 和 10px。
+- **代码块着色**：只用强调蓝和墨色深浅。关键字、标签名、属性名用 `--accent`；注释、标点、数字、`true` / `false` / `null`、元信息用 `--ink-muted`；其余用 `--code-ink`。没标语言的代码块不着色。
+- **内嵌 HTML**：不渲染。成块的 HTML 显示成代码块（保留换行），行内的按原文显示，注释不显示。
+- **渲染出错**：预览区只显示一句报错，`font-sans text-sm`、`--danger`，源码区不受影响，改动源码后自动重试。
 
 ## 接入（Tailwind 4）
 
@@ -426,6 +468,11 @@ JSON 工具的输入和输出都用它。
   --card-hover: hsl(220 60% 93% / 0.5);
   --card-line: hsl(220 60% 40% / 0.15);
   --card-line-hover: hsl(220 60% 50% / 0.2);
+
+  /* 表格 */
+  --table-head: hsl(220 50% 90% / 0.4);
+  --table-line: hsl(220 93% 42% / 0.15);
+  --table-stripe: hsl(220 10% 90% / 0.4);
 }
 
 /* 标题用系统衬线：macOS 上是 Charter，Windows 上回退到 Georgia */
@@ -473,6 +520,10 @@ JSON 工具的输入和输出都用它。
   --color-card-hover: var(--card-hover);
   --color-card-line: var(--card-line);
   --color-card-line-hover: var(--card-line-hover);
+
+  --color-table-head: var(--table-head);
+  --color-table-line: var(--table-line);
+  --color-table-stripe: var(--table-stripe);
 
   --shadow-card: 4px 4px 0 var(--code-shadow);
   --shadow-card-danger: 4px 4px 0 var(--danger-soft);
@@ -548,6 +599,10 @@ JSON 工具的输入和输出都用它。
     --card-hover: hsl(220 90% 50% / 0.05);
     --card-line: hsl(220 90% 90% / 0.05);
     --card-line-hover: hsl(220 90% 80% / 0.2);
+
+    --table-head: hsl(220 50% 50% / 0.15);
+    --table-line: hsl(220 93% 70% / 0.15);
+    --table-stripe: hsl(220 10% 50% / 0.1);
   }
 }
 ```
@@ -561,7 +616,6 @@ JSON 工具的输入和输出都用它。
 | 浮层 | 底 `#fafafa`，边 `#cccccc`，投影 `0 10px 15px -3px hsl(0 0% 0% / 0.1), 0 4px 6px -4px hsl(0 0% 0% / 0.1)`（Zed 唯一用模糊投影的地方） |
 | 消息提示 | 底 `hsl(220 93% 98%)`，边 `hsl(220 93% 42% / 0.3)`；成功的边 `hsl(120 73% 42% / 0.3)` |
 | 警告框 | 底 `hsl(42 100% 60% / 0.1)`，边 `hsl(25 100% 85%)`，图标 `hsl(42 100% 30%)` |
-| 表格 | 表头底 `hsl(220 50% 90% / 0.4)`，边 `hsl(220 93% 42% / 0.15)`，隔行底 `hsl(220 10% 90% / 0.4)` |
 
 ## 留给实施阶段
 

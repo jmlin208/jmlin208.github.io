@@ -1,4 +1,5 @@
 import { meta as jsonMeta } from "@pocket/tool-json";
+import { meta as markdownMeta } from "@pocket/tool-markdown";
 import { lazy, type ComponentType, type LazyExoticComponent } from "react";
 
 // Max body width on the tool page: 768px / 1152px / unlimited.
@@ -18,6 +19,7 @@ export interface ToolEntry extends ToolMeta {
 // One line per tool: its meta plus a lazy view.
 export const tools: readonly ToolEntry[] = [
   { ...jsonMeta, View: lazy(() => import("@pocket/tool-json/view")) },
+  { ...markdownMeta, View: lazy(() => import("@pocket/tool-markdown/view")) },
 ];
 
 export function findTool(id: string): ToolEntry | undefined {

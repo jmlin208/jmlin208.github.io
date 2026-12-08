@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @source "../../../packages/ui/src";
+@source "../../../packages/editor/src";
 @source "../../../tools";
 
 :root {
@@ -90,6 +91,11 @@
   --card-hover: hsl(220 60% 93% / 0.5);
   --card-line: hsl(220 60% 40% / 0.15);
   --card-line-hover: hsl(220 60% 50% / 0.2);
+
+  /* 表格 */
+  --table-head: hsl(220 50% 90% / 0.4);
+  --table-line: hsl(220 93% 42% / 0.15);
+  --table-stripe: hsl(220 10% 90% / 0.4);
 }
 
 /* 标题用系统衬线：macOS 上是 Charter，Windows 上回退到 Georgia */
@@ -143,6 +149,10 @@
   --color-card-hover: var(--card-hover);
   --color-card-line: var(--card-line);
   --color-card-line-hover: var(--card-line-hover);
+
+  --color-table-head: var(--table-head);
+  --color-table-line: var(--table-line);
+  --color-table-stripe: var(--table-stripe);
 
   --shadow-card: 4px 4px 0 var(--code-shadow);
   --shadow-card-danger: 4px 4px 0 var(--danger-soft);

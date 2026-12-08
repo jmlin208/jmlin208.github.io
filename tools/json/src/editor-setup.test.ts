@@ -1,5 +1,7 @@
+import { deleteBracketPair } from "@codemirror/autocomplete";
 import { indentMore, insertNewlineAndIndent } from "@codemirror/commands";
 import { EditorState, type StateCommand } from "@codemirror/state";
+import { keymap } from "@codemirror/view";
 import { describe, expect, it } from "vitest";
 import { inputSetup, outputSetup } from "./editor-setup";
 
@@ -24,5 +26,10 @@ describe("editor setup", () => {
   it("input: Enter between braces opens an indented line", () => {
     const state = run(insertNewlineAndIndent, "{}", 1);
     expect(state.doc.toString()).toBe("{\n  \n}");
+  });
+
+  it("input: Backspace removes a bracket pair before the default Backspace runs", () => {
+    const bindings = EditorState.create({ extensions: inputSetup }).facet(keymap).flat();
+    expect(bindings.find((binding) => binding.key === "Backspace")?.run).toBe(deleteBracketPair);
   });
 });

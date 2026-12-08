@@ -1,6 +1,6 @@
 # Pocket
 
-一个纯浏览器运行的小工具箱网站，所有处理都在本地完成。目前包含 JSON Formatter。
+一个纯浏览器运行的小工具箱网站，所有处理都在本地完成。目前包含 JSON Formatter 和 Markdown Preview。
 
 ## 常用命令
 

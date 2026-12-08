@@ -17,10 +17,9 @@
     "@codemirror/commands": "catalog:",
     "@codemirror/lang-json": "catalog:",
     "@codemirror/language": "catalog:",
-    "@codemirror/search": "catalog:",
     "@codemirror/state": "catalog:",
     "@codemirror/view": "catalog:",
-    "@lezer/highlight": "catalog:",
+    "@pocket/editor": "workspace:*",
     "@pocket/ui": "workspace:*",
     "jsonc-parser": "catalog:",
     "jsonrepair": "catalog:"

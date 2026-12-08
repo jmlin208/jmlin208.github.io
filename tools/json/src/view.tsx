@@ -1,10 +1,16 @@
 import { useCallback, useDeferredValue, useMemo, useState } from "react";
-import { Button, Panel } from "@pocket/ui";
-import { CodeInput } from "./CodeInput";
-import { CodeView } from "./CodeView";
+import { CodeInput, CodeView } from "@pocket/editor";
+import { Button, Panel, ToggleGroup } from "@pocket/ui";
+import { inputSetup, outputSetup } from "./editor-setup";
 import { formatJson } from "./format";
 import { repairJson } from "./repair";
-import { ViewSwitch } from "./ViewSwitch";
+
+// 目前只有 Editor 视图；Tree、Graph 先占位
+const views = [
+  { value: "editor", label: "Editor" },
+  { value: "tree", label: "Tree", comingSoon: true },
+  { value: "graph", label: "Graph", comingSoon: true },
+] as const;
 
 export default function JsonView() {
   const [input, setInput] = useState("");
@@ -39,15 +45,19 @@ export default function JsonView() {
   return (
     <div className="grid h-full grid-cols-1 gap-6 md:grid-cols-2">
       <Panel title="Input" actions={inputActions}>
-        <CodeInput value={input} onChange={handleChange} />
+        <CodeInput value={input} onChange={handleChange} extensions={inputSetup} />
       </Panel>
-      <Panel title="Output" error={!result.ok} actions={<ViewSwitch />}>
+      <Panel
+        title="Output"
+        error={!result.ok}
+        actions={<ToggleGroup label="View" value="editor" options={views} />}
+      >
         {!result.ok ? (
           <p role="alert" className="p-3 font-sans text-sm text-danger">
             {result.error}
           </p>
         ) : result.output === "" ? null : (
-          <CodeView value={result.output} />
+          <CodeView value={result.output} extensions={outputSetup} />
         )}
       </Panel>
     </div>

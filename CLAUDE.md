@@ -30,10 +30,11 @@ pnpm --filter @pocket/tool-json exec vitest run src/format.test.ts -t "keeps key
 apps/web          @pocket/web        站点外壳：header、路由、工具注册表
 tools/<name>      @pocket/tool-<name> 一个工具一个包
 packages/ui       @pocket/ui         外壳和工具共用的基础组件
+packages/editor   @pocket/editor     工具共用的 CodeMirror 封装
 packages/tsconfig @pocket/tsconfig   共享 TS 配置
 ```
 
-**内部包不单独构建。** `ui` 和工具包的 `exports` 直接指向 `src/*.ts(x)`，由 apps/web 的 Vite 统一编译，所以这些包没有 `build` 脚本。turbo 里的 `transit` 任务没有任何包实现它，它的作用是让 `test`、`typecheck` 在依赖包源码变化时失效缓存，不要删。
+**内部包不单独构建。** `ui`、`editor` 和工具包的 `exports` 直接指向 `src/*.ts(x)`，由 apps/web 的 Vite 统一编译，所以这些包没有 `build` 脚本。turbo 里的 `transit` 任务没有任何包实现它，它的作用是让 `test`、`typecheck` 在依赖包源码变化时失效缓存，不要删。
 
 **工具包的两个入口**（参照 `tools/json`）：
 
@@ -44,7 +45,7 @@ packages/tsconfig @pocket/tsconfig   共享 TS 配置
 
 添加新工具：复制 `tools/json` 的 `package.json`（exports、peerDependencies、scripts）和 `tsconfig.json` → 在 `apps/web/package.json` 的 `dependencies` 加上 `workspace:*` 并 `pnpm install` → 在注册表加一行。`registry.test.ts` 会检查 id 不重复。
 
-**依赖版本**统一放在 `pnpm-workspace.yaml` 的 `catalog`，各包写 `"catalog:"`。React 在工具包和 `ui` 里是 peerDependency，Vite 配置了 `dedupe` 保证只有一份。
+**依赖版本**统一放在 `pnpm-workspace.yaml` 的 `catalog`，各包写 `"catalog:"`。React 在工具包、`ui` 和 `editor` 里是 peerDependency，Vite 配置了 `dedupe` 保证只有一份。
 
 **Lint** 只有根目录一份 `.oxlintrc.json`，各包通过 `oxlint -c ../../.oxlintrc.json src` 引用。oxfmt 读的是 `.prettierignore`（不读 `.oxfmtignore`），`docs/` 不参与格式化。
 
@@ -53,8 +54,16 @@ packages/tsconfig @pocket/tsconfig   共享 TS 配置
 ## 样式
 
 - 全站的颜色、字体、投影变量都在 `apps/web/src/index.css`，通过 `@theme inline` 生成 `bg-paper`、`text-ink`、`text-accent`、`border-code-line`、`shadow-card` 这类语义类名。用这些语义类，不要用 Tailwind 自带的色板（`blue-600` 之类）。
-- 工具包和 `ui` 包直接写 Tailwind 类名，不带自己的 CSS。能生效是因为 `index.css` 里有 `@source` 扫描 `packages/ui/src` 和 `tools/`；如果在别的目录新建包，要补一条 `@source`。
+- 工具包和 `ui` 包直接写 Tailwind 类名，不带自己的 CSS。能生效是因为 `index.css` 里有 `@source` 扫描 `packages/ui/src`、`packages/editor/src` 和 `tools/`；如果在别的目录新建包，要补一条 `@source`。
 - 设计规范在 `docs/ui-scheme.md`（参照 zed.dev/docs）和 `docs/paper-background.md`，改界面前先看。要点：只有一个蓝色强调色（报错用红色）；标题用 `font-serif`，全站 400 字重；只用硬边投影，不用模糊投影；圆角只用 `rounded-xs`/`rounded-sm`（代码面板直角）；间距只用 1、1.5、2、3、4、6、8 这几档，不写任意值；过渡统一 100ms。深色模式的值文档里已备好，但当前未启用。
+
+## 共用编辑器
+
+`packages/editor` 是 CodeMirror 的共用封装：可编辑的 `CodeInput`、只读的 `CodeView`、主题 `theme.ts`，以及两组基础扩展 `inputBase`、`readOnlyBase`（选区、查找、撤销、缩进、基础键位）。主题颜色引用 `index.css` 的 CSS 变量，配色表见 `docs/ui-scheme.md`"代码面板"一节。
+
+各工具在自己的 `editor-setup.ts` 里加语言、行号、占位提示等扩展，并且**排在基础扩展前面**：键位优先级跟着扩展顺序走，gutter 的左右顺序也是。行号因此不进基础扩展。
+
+CodeMirror 很重，只能从工具的 `./view` 一侧引用，不能进 `.` 入口。
 
 ## JSON 工具
 
@@ -62,6 +71,18 @@ packages/tsconfig @pocket/tsconfig   共享 TS 配置
 
 `JSON.parse` 失败后，`describe-error.ts` 用 jsonc-parser 找第一个错误，生成带行列号的英文报错；合法与否仍只看 `JSON.parse`。
 
-输入和输出都用 CodeMirror：输入是可编辑的 `CodeInput.tsx`，输出是只读的 `CodeView.tsx`，两边的扩展配置都在 `editor-setup.ts`，主题在 `editor-theme.ts`。它们只能从 `./view` 引用，不能进 `.` 入口。主题颜色引用 `index.css` 的 CSS 变量，配色表见 `docs/ui-scheme.md`"代码面板"一节。
+输入和输出都用 `@pocket/editor`，JSON 专属的扩展（语言、折叠、括号补全）在 `editor-setup.ts`。
 
 输入面板的 Repair 用 jsonrepair 在文本层修复（同样不经过 parse + stringify），修复结果必须能通过 `JSON.parse` 才写回输入框，写回算单独一步撤销。`repair.ts` 只从 `./view` 引用，不从 `.` 导出。
+
+## Markdown 工具
+
+两种模式：Split（左源码、右预览）和 Preview（只看预览）。切到 Preview 时源码面板只隐藏不卸载，这样源码和撤销记录都还在，不要改成条件渲染。
+
+预览用 react-markdown 渲染成 React 元素，`Preview.tsx` 里给每种元素挂 Tailwind 类名，样式见 `docs/ui-scheme.md`"Markdown 正文"一节。内嵌 HTML 故意不渲染，所以不需要消毒库：`remarkRawHtml` 把成块的 HTML 改成代码块、去掉注释，行内的由 react-markdown 转成文字。要支持渲染的话得同时加 rehype-raw 和 rehype-sanitize。
+
+代码块用 rehype-highlight 着色，配色写在 `Preview.tsx` 的 `codeColors`，类名必须写全，Tailwind 才扫得到。
+
+remark 这套管线是递归的，嵌套极深的输入（比如一行几千个 `>`）会栈溢出。`PreviewBoundary` 接住渲染错误，只在预览区报错；没有它整页会白屏、源码丢失。
+
+每次输入都会整篇重新解析。生产构建下 24KB 以内没有卡顿，约 160KB 时每次按键卡 0.2 秒左右，目前没有做防抖。

@@ -1,19 +1,21 @@
 import { isolateHistory } from "@codemirror/commands";
-import { EditorState } from "@codemirror/state";
+import { EditorState, type Extension } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { useEffect, useRef } from "react";
 import { docChange } from "./doc-change";
-import { inputSetup } from "./editor-setup";
 
 type CodeInputProps = {
   value: string;
   onChange: (value: string) => void;
+  // 只在挂载时读一次
+  extensions: Extension;
 };
 
-export function CodeInput({ value, onChange }: CodeInputProps) {
+export function CodeInput({ value, onChange, extensions }: CodeInputProps) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const initial = useRef(value);
+  const setup = useRef(extensions);
   const onChangeRef = useRef(onChange);
 
   useEffect(() => {
@@ -27,7 +29,7 @@ export function CodeInput({ value, onChange }: CodeInputProps) {
       state: EditorState.create({
         doc: initial.current,
         extensions: [
-          inputSetup,
+          setup.current,
           EditorView.updateListener.of((update) => {
             if (update.docChanged) onChangeRef.current(update.state.doc.toString());
           }),
