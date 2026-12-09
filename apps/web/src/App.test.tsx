@@ -42,6 +42,26 @@ describe("app shell", () => {
     expect(main).toContain("max-w-6xl");
   });
 
+  it("tool page: header has the width switch, defaulting to Medium", () => {
+    const { header } = render("/tools/json");
+    expect(header).toContain('aria-label="Width"');
+    expect(header).toMatch(/<button[^>]*aria-pressed="true"[^>]*>Medium<\/button>/);
+  });
+
+  // 窄屏下三档宽度几乎一样，隐藏控件让 header 保持一行
+  it("tool page: width switch is hidden below md", () => {
+    const { header } = render("/tools/json");
+    const wrapper =
+      header.match(/<div class="([^"]*)"><div role="group" aria-label="Width"/)?.[1] ?? "";
+    expect(wrapper.split(" ")).toEqual(expect.arrayContaining(["hidden", "md:block"]));
+  });
+
+  it("home, 404 and nested paths have no width switch", () => {
+    for (const path of ["/", "/tools/nope", "/tools/json/extra"]) {
+      expect(render(path).header).not.toContain('aria-label="Width"');
+    }
+  });
+
   it("home and 404 are not width-capped", () => {
     for (const path of ["/", "/tools/nope"]) {
       const { main } = render(path);

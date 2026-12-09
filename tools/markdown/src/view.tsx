@@ -18,8 +18,11 @@ export default function MarkdownView({ initialMode = "split" }: { initialMode?: 
   const deferred = useDeferredValue(source);
   const split = mode === "split";
 
+  // grid-cols-1 即 minmax(0, 1fr)：列宽不随长代码行增长，超出的在面板内滚动
   return (
-    <div className={split ? "grid h-full grid-cols-1 gap-6 md:grid-cols-2" : "grid h-full"}>
+    <div
+      className={split ? "grid h-full grid-cols-1 gap-6 md:grid-cols-2" : "grid h-full grid-cols-1"}
+    >
       {/* 只隐藏不卸载，切回来时源码和撤销记录都还在 */}
       <div hidden={!split} className="min-h-0">
         <Panel title="Source" className="h-full">
@@ -32,9 +35,7 @@ export default function MarkdownView({ initialMode = "split" }: { initialMode?: 
       >
         {/* tabIndex 让键盘也能滚动；焦点由面板边框表现 */}
         <div tabIndex={0} className="h-full overflow-auto p-6 outline-hidden">
-          <div className={split ? undefined : "mx-auto max-w-3xl"}>
-            <Preview source={deferred} />
-          </div>
+          <Preview source={deferred} />
         </div>
       </Panel>
     </div>

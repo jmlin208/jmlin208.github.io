@@ -43,8 +43,15 @@ describe("markdown view", () => {
       expect(attrs(html, "Split")).toContain('aria-pressed="false"');
     });
 
-    it("caps the text width", () => {
-      expect(html).toContain("max-w-3xl");
+    // 正文宽度跟随页面档位，不再单独限宽
+    it("does not cap the text width", () => {
+      expect(html).not.toContain("max-w-3xl");
+    });
+
+    // 不指定列宽时 grid 列会被长代码行撑宽，窄屏出现横向滚动
+    it("keeps the column within the page width", () => {
+      const root = html.match(/^<div class="([^"]*)"/)?.[1] ?? "";
+      expect(root.split(" ")).toContain("grid-cols-1");
     });
   });
 });

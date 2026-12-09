@@ -1,9 +1,12 @@
 import { Link, Outlet, useMatch } from "react-router";
 import { findTool } from "./registry";
+import { useUserWidth } from "./width-setting";
+import { WidthSwitch } from "./WidthSwitch";
 
 export function Layout() {
   const match = useMatch("/tools/:toolId");
   const tool = match ? findTool(match.params.toolId ?? "") : undefined;
+  const [userWidth, setUserWidth] = useUserWidth();
 
   return (
     <div className="flex h-dvh flex-col">
@@ -17,11 +20,15 @@ export function Layout() {
               /
             </span>
             <h1 className="text-ink">{tool.name}</h1>
+            {/* 按钮会继承 header 的衬线字体，这里改回 sans；窄屏下隐藏，header 保持一行 */}
+            <div className="ml-auto hidden self-center font-sans md:block">
+              <WidthSwitch toolWidth={tool.width} userWidth={userWidth} onChange={setUserWidth} />
+            </div>
           </>
         )}
       </header>
       <main className="flex min-h-0 flex-1 flex-col overflow-y-auto p-8">
-        <Outlet />
+        <Outlet context={userWidth} />
       </main>
     </div>
   );

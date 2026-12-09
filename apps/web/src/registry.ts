@@ -3,13 +3,14 @@ import { meta as markdownMeta } from "@pocket/tool-markdown";
 import { lazy, type ComponentType, type LazyExoticComponent } from "react";
 
 // Max body width on the tool page: 768px / 1152px / unlimited.
-export type ToolWidth = "small" | "middle" | "full";
+export type ToolWidth = "small" | "medium" | "full";
 
 export interface ToolMeta {
   id: string;
   name: string;
   description: string;
-  width: ToolWidth;
+  // "auto" follows the width the user picks in the header
+  width: ToolWidth | "auto";
 }
 
 export interface ToolEntry extends ToolMeta {
