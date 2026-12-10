@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 项目概况
 
-Pocket 是一个纯浏览器运行的小工具箱站点，所有处理都在本地完成，没有服务端、登录、部署和 CI。turbo + pnpm workspace 的 monorepo，Vite + React 19 + React Router + Tailwind 4。
+Pocket 是一个纯浏览器运行的小工具箱站点，所有处理都在本地完成，没有服务端和登录，发布在 GitHub Pages（见"发布"一节）。turbo + pnpm workspace 的 monorepo，Vite + React 19 + React Router + Tailwind 4。
 
 ## 常用命令
 
@@ -15,7 +15,7 @@ pnpm test           # Vitest
 pnpm lint           # oxlint
 pnpm typecheck      # 各包 tsc --noEmit
 pnpm format         # oxfmt 格式化
-pnpm format:check   # 没有 CI，改完自己跑一下
+pnpm format:check   # 发布前 CI 会检查，改完自己先跑一下
 
 # 只跑某个包
 pnpm --filter @pocket/tool-json test
@@ -50,6 +50,16 @@ packages/tsconfig @pocket/tsconfig   共享 TS 配置
 **Lint** 只有根目录一份 `.oxlintrc.json`，各包通过 `oxlint -c ../../.oxlintrc.json src` 引用。oxfmt 读的是 `.prettierignore`（不读 `.oxfmtignore`），`docs/` 不参与格式化。
 
 **TS** 开了 `strict`、`noUncheckedIndexedAccess`、`verbatimModuleSyntax`：数组下标取值是 `T | undefined`，纯类型导入要写 `import type`。
+
+## 发布
+
+站点在 https://jmlin208.github.io/，仓库是 `jmlin208/jmlin208.github.io`。push 到 main 后由 `.github/workflows/deploy.yml` 依次跑 format:check、lint、typecheck、test，全部通过才构建并发布 `apps/web/dist`。
+
+站点挂在域名根路径，所以 Vite 的 `base` 和路由的 `basename` 都是默认的 `/`。如果改挂到子路径（比如 `/pocket/`），这两处都要改。
+
+GitHub Pages 没有 SPA 回退，直接打开 `/tools/json` 这类地址时返回的是 `404.html`。`vite.config.ts` 里的 `pagesFallback` 在构建后把 `index.html` 复制成 `404.html`，由应用自己的路由处理，不存在的地址显示应用的 NotFound 页。代价是直接打开工具页时 HTTP 状态码是 404，页面显示正常。
+
+不要换成 HashRouter：Markdown 预览里的脚注是 `#` 开头的页内链接，HashRouter 下点它会改掉路由，工具被卸载，正在编辑的内容就丢了。
 
 ## 样式
 
