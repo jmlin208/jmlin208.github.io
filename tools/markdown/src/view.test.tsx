@@ -10,8 +10,17 @@ function attrs(html: string, label: string) {
 }
 
 describe("markdown view", () => {
-  describe("split mode (default)", () => {
+  describe("welcome (default)", () => {
     const html = renderToStaticMarkup(<MarkdownView />);
+
+    it("shows the welcome screen instead of the panels", () => {
+      expect(html).toMatch(/<h2[^>]*>Preview Markdown<\/h2>/);
+      expect(html).not.toMatch(/<h2[^>]*>Source<\/h2>/);
+    });
+  });
+
+  describe("split mode", () => {
+    const html = renderToStaticMarkup(<MarkdownView initialMode="split" />);
 
     it("shows the source and preview panels", () => {
       expect(html).toMatch(/<h2[^>]*>Source<\/h2>/);
@@ -28,6 +37,10 @@ describe("markdown view", () => {
 
     it("does not cap the text width", () => {
       expect(html).not.toContain("max-w-3xl");
+    });
+
+    it("does not show the drop overlay when nothing is dragged", () => {
+      expect(html).not.toContain("Release to replace");
     });
   });
 

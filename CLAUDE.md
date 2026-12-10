@@ -79,6 +79,17 @@ CodeMirror 很重，只能从工具的 `./view` 一侧引用，不能进 `.` 入
 
 两种模式：Split（左源码、右预览）和 Preview（只看预览）。切到 Preview 时源码面板只隐藏不卸载，这样源码和撤销记录都还在，不要改成条件渲染。
 
+进入工具先显示欢迎页 `Welcome.tsx`：New file 进 Split，选文件或拖入文件进 Preview。拖入的文件整篇替换源码，走 `CodeInput` 的外部写回，算一步撤销。切到 Split 时编辑器会拿到焦点，所以在 Preview 下替换后，切回来直接按 Cmd+Z 就能撤回。
+
+拖放监听在 `use-file-drop.ts`，挂在 `window` 的捕获阶段，比 CodeMirror 和浏览器都先拿到事件。`drop` 里的 `preventDefault` 让浏览器不去打开文件，CodeMirror 也会跳过已经 `preventDefault` 的事件，不会把文件插到松手位置；`stopPropagation` 是第二道保险。所以不要把监听改成挂在元素上。
+
+下面几处判断看着多余，都不要删：
+
+- 页面里开始的拖动不算拖入文件，因为 Chrome 拖页面里的图片时 `types` 也带 `"Files"`。
+- 取消拖动时浏览器不一定发 `dragleave`，下次拖进来也可能只发 `dragover`。所以 `dragover` 也会打开反馈；拖动结束后的第一次 `mousemove` 负责复位，连同页面内拖动的标记一起。
+
+判断逻辑在 `createDropHandlers`，和 `window` 的接线分开，单测直接调它。
+
 预览用 react-markdown 渲染成 React 元素，`Preview.tsx` 里给每种元素挂 Tailwind 类名，样式见 `docs/ui-scheme.md`"Markdown 正文"一节。内嵌 HTML 故意不渲染，所以不需要消毒库：`remarkRawHtml` 把成块的 HTML 改成代码块、去掉注释，行内的由 react-markdown 转成文字。要支持渲染的话得同时加 rehype-raw 和 rehype-sanitize。
 
 代码块用 rehype-highlight 着色，配色写在 `Preview.tsx` 的 `codeColors`，类名必须写全，Tailwind 才扫得到。

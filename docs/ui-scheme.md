@@ -411,6 +411,39 @@ Markdown 工具的预览区用它，照 Zed docs 的正文样式。内容放在�
 - **内嵌 HTML**：不渲染。成块的 HTML 显示成代码块（保留换行），行内的按原文显示，注释不显示。
 - **渲染出错**：预览区只显示一句报错，`font-sans text-sm`、`--danger`，源码区不受影响，改动源码后自动重试。
 
+### Markdown 欢迎页与拖放
+
+进入 Markdown 工具先看到欢迎页，布局参照 Zed 的欢迎页。New file 进入 Split；拖入文件或用 Open file… 选文件后进入 Preview。
+
+```
+              Preview Markdown
+        Write it here, or open a file
+
+  GET STARTED ─────────────────────────
+  +   New file
+  ▢   Open file…
+
+        Drop a Markdown file anywhere
+```
+
+| 部分 | 样式 |
+| --- | --- |
+| 外框 | 占满工作区，1px `--line-soft` 边，直角，不加投影 |
+| 内容列 | 最宽 448px（`max-w-md`），在外框里居中；高度不够时从顶部排起，在外框里滚动 |
+| 标题 | 居中，`font-serif text-3xl`，`--ink-title`。用 h2，header 里的工具名已经是 h1 |
+| 副标题 | 居中，标题下方 8px，`--ink-muted` |
+| 分组标签 | 副标题下方 32px，`font-mono text-xs` 大写，`--ink-muted`；右侧一条 `--line-soft` 线，间隔 12px。取自 Zed |
+| 操作项 | 分组标签下方 8px，项与项之间 4px。每项高 32px，`px-2`，`rounded-sm`，`--ink`；图标 16px、`--ink-muted`，和文字间隔 12px；悬停底 `--paper-hover`。字号和间距照 Zed 欢迎页的列表，比普通按钮大 |
+| 提示行 | 操作项下方 32px，居中，`text-sm`，`--ink-muted` |
+
+**拖动反馈**：浏览器在拖动过程中拿不到文件名，类型也判断不准，所以拖动时只提示松手后会怎样，类型等松手后再检查。
+
+- 欢迎页：外框换成 `--accent` 边、`--accent-soft` 底；提示行换成 `--accent` 的 "Release to open"。拖动中的提示优先于上一次的报错。
+- 编辑中：整个工作区上盖一层 `z-20` 遮罩，底是 90% 不透明的 `--paper`，1px `--accent` 边，正中写 "Release to replace the current Markdown"（`--accent`）。遮罩不拦截鼠标事件。
+- 颜色过渡 100ms。只有拖动的是文件时才有反馈，在编辑器里拖动选中的文字不触发。
+
+**报错**：类型不对时显示 "Only .md, .markdown and .txt files"，读取失败时显示 "Couldn't read this file"，都是 `text-sm`、`--danger`。欢迎页的报错显示在提示行；编辑中的报错显示在 Preview 标签行右侧，规则同"代码面板"的面板标签：紧贴切换按钮左边，再编辑或成功拖入后消失。
+
 ## 接入（Tailwind 4）
 
 写在 `apps/web/src/index.css`，接在背景文档那一段后面。下面的 `@theme inline` 并入背景文档里已有的那一段。
