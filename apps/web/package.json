@@ -13,6 +13,7 @@
   "dependencies": {
     "@pocket/tool-json": "workspace:*",
     "@pocket/tool-markdown": "workspace:*",
+    "@pocket/tool-qr": "workspace:*",
     "@pocket/ui": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:",

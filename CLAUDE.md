@@ -29,7 +29,7 @@ pnpm --filter @pocket/tool-json exec vitest run src/format.test.ts -t "keeps key
 ```
 apps/web          @pocket/web        站点外壳：header、路由、工具注册表
 tools/<name>      @pocket/tool-<name> 一个工具一个包
-packages/ui       @pocket/ui         外壳和工具共用的基础组件
+packages/ui       @pocket/ui         外壳和工具共用的基础组件、欢迎页和文件拖放
 packages/editor   @pocket/editor     工具共用的 CodeMirror 封装
 packages/tsconfig @pocket/tsconfig   共享 TS 配置
 ```
@@ -40,6 +40,8 @@ packages/tsconfig @pocket/tsconfig   共享 TS 配置
 
 - `.`：导出 `meta`（`id`、`name`、`description`、`width`）和纯逻辑。header 和首页会立刻加载它，所以这里不能引入 view 或任何重依赖。`width` 取 `auto` / `small` / `medium` / `full`：`auto` 跟随用户在 header 上选的宽度（默认 `medium`，存在 localStorage）；另外三档是工具写死的，会覆盖用户设置，此时 header 的宽度切换整组禁用。三档对应工具页 body 的最大宽度 768px / 1152px / 不限，首页和 404 不受影响。
 - `./view`：默认导出 React 组件，进入该工具时才通过 `lazy()` 加载，保证各工具代码不进首屏。
+
+`@pocket/ui` 的 `package.json` 标了 `sideEffects: false`。外壳也引用这个包，不标的话，只有工具用到的组件（欢迎页、拖放）会被一起打进首屏。
 
 **注册表** `apps/web/src/registry.ts` 是唯一登记处：每个工具一行，展开 `meta` 再加 `View: lazy(() => import("<包名>/view"))`。路由是 `/tools/:toolId`，header 用 `meta` 显示工具名，`ToolPage` 只在 `Suspense` 里挂载 `View`，不显示说明。`description` 只用在首页卡片上。
 
@@ -89,9 +91,9 @@ CodeMirror 很重，只能从工具的 `./view` 一侧引用，不能进 `.` 入
 
 两种模式：Split（左源码、右预览）和 Preview（只看预览）。切到 Preview 时源码面板只隐藏不卸载，这样源码和撤销记录都还在，不要改成条件渲染。
 
-进入工具先显示欢迎页 `Welcome.tsx`：New file 进 Split，选文件或拖入文件进 Preview。拖入的文件整篇替换源码，走 `CodeInput` 的外部写回，算一步撤销。切到 Split 时编辑器会拿到焦点，所以在 Preview 下替换后，切回来直接按 Cmd+Z 就能撤回。
+进入工具先显示欢迎页 `Welcome.tsx`（外观来自 `@pocket/ui` 的 `WelcomeScreen`）：New file 进 Split，选文件或拖入文件进 Preview。拖入的文件整篇替换源码，走 `CodeInput` 的外部写回，算一步撤销。切到 Split 时编辑器会拿到焦点，所以在 Preview 下替换后，切回来直接按 Cmd+Z 就能撤回。
 
-拖放监听在 `use-file-drop.ts`，挂在 `window` 的捕获阶段，比 CodeMirror 和浏览器都先拿到事件。`drop` 里的 `preventDefault` 让浏览器不去打开文件，CodeMirror 也会跳过已经 `preventDefault` 的事件，不会把文件插到松手位置；`stopPropagation` 是第二道保险。所以不要把监听改成挂在元素上。
+拖放监听在 `packages/ui/src/use-file-drop.ts`，QR 工具也用它。它挂在 `window` 的捕获阶段，比 CodeMirror 和浏览器都先拿到事件。`drop` 里的 `preventDefault` 让浏览器不去打开文件，CodeMirror 也会跳过已经 `preventDefault` 的事件，不会把文件插到松手位置；`stopPropagation` 是第二道保险。所以不要把监听改成挂在元素上。
 
 下面几处判断看着多余，都不要删：
 
@@ -107,3 +109,23 @@ CodeMirror 很重，只能从工具的 `./view` 一侧引用，不能进 `.` 入
 remark 这套管线是递归的，嵌套极深的输入（比如一行几千个 `>`）会栈溢出。`PreviewBoundary` 接住渲染错误，只在预览区报错；没有它整页会白屏、源码丢失。
 
 每次输入都会整篇重新解析。生产构建下 24KB 以内没有卡顿，约 160KB 时每次按键卡 0.2 秒左右，目前没有做防抖。
+
+## QR 工具
+
+从图片里识别二维码，一个码一张结果卡片。图片可以选文件、拖入或粘贴。界面上故意只有结果卡片带投影，图片区是平的，样式见 `docs/ui-scheme.md`"QR 识别"一节。
+
+解码库是 `qr`，只有 `tools/qr/src/decoder.ts` 和它的测试引用它，其余代码只用 `decodeQrCodes` 和那里导出的类型。以后换库（比如换成识别率更高的 zxing-wasm）只改这一个文件，所以不要在别处直接 import `qr`。`decoder.ts` 只从 `./view` 一侧引用，不从 `.` 导出。
+
+封装层里有几处是在迁就这个库，不要删：
+
+- `effort` 和 `timeLimit` 设成 `Infinity`。库的默认值是给摄像头逐帧扫描用的，只有 16ms 预算，用在静态图片上会漏认。
+- 库不接受边长超过 4096 的图。超出的先按整数倍缩小再识别，返回的坐标换算回原图。
+- 码的位置从 `pointsOnDetect` 回调拿，文字从返回值拿，两边对一遍。
+
+`image.ts` 取像素和界面上的预览都走 `<img>`，这样两边的尺寸和 EXIF 方向一定一致，描边才对得上，不要把其中一边换成 `createImageBitmap`。画到 canvas 前先铺白底，否则透明 PNG 的透明处读出来是黑的。
+
+`ImageView.tsx` 里 `<img>` 和描边用的 `<svg>` 叠在同一个框里，一个靠 `object-contain`、一个靠 `viewBox` 的默认行为，各自按比例居中，结果正好重合。改其中一个的尺寸或对齐方式，另一个要跟着改。
+
+`link.ts` 只把 `http(s)` 地址做成链接。二维码的内容不可信，其他协议（`javascript:`、`data:` 等）只当文字显示，不能进 `href`。整段内容就是一个链接时，卡片上单独显示域名，取的是 `URL.host`：不去掉 `www.`，国际化域名保持 punycode，不要为了好看去改，这一行是给人核对去向的。
+
+粘贴有两条路。按粘贴键走 `paste` 事件，不需要授权；欢迎页的 Paste from clipboard 调 `navigator.clipboard.read()`，浏览器可能弹授权，被拒绝时提示用户改按粘贴键。

@@ -6,11 +6,6 @@ export const fileAccept = extensions.join(",");
 
 export type FileResult = { ok: true; text: string } | { ok: false; error: string };
 
-// 拖的是文件而不是选中的文字时，types 里有 "Files"
-export function hasFiles(types: readonly string[]): boolean {
-  return types.includes("Files");
-}
-
 export function pickMarkdownFile(files: ArrayLike<File>): File | undefined {
   return Array.from(files).find((file) => {
     const name = file.name.toLowerCase();

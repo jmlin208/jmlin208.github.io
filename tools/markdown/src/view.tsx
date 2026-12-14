@@ -1,10 +1,9 @@
 import { CodeInput, type CodeInputHandle } from "@pocket/editor";
-import { Panel, ToggleGroup } from "@pocket/ui";
+import { Panel, ToggleGroup, useFileDrop } from "@pocket/ui";
 import { useCallback, useDeferredValue, useEffect, useRef, useState } from "react";
 import { inputSetup } from "./editor-setup";
 import { readMarkdownFile } from "./file";
 import { Preview } from "./Preview";
-import { useFileDrop } from "./use-file-drop";
 import { Welcome } from "./Welcome";
 
 type Mode = "split" | "preview";

@@ -1,12 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { hasFiles, pickMarkdownFile, readMarkdownFile } from "./file";
+import { pickMarkdownFile, readMarkdownFile } from "./file";
 
 const f = (name: string) => new File(["x"], name);
-
-describe("hasFiles", () => {
-  it("is true for a file drag", () => expect(hasFiles(["Files"])).toBe(true));
-  it("is false for a text drag", () => expect(hasFiles(["text/plain"])).toBe(false));
-});
 
 describe("pickMarkdownFile", () => {
   it("takes the first supported file", () => {

@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { hasFiles } from "./file";
+
+// 拖的是文件而不是选中的文字时，types 里有 "Files"
+function hasFiles(types: readonly string[]): boolean {
+  return types.includes("Files");
+}
 
 // 真实的 DragEvent 满足这个形状；测试用替身
 export type DragEventLike = {

@@ -1,0 +1,4 @@
+{
+  "extends": "@pocket/tsconfig/base.json",
+  "include": ["src"]
+}

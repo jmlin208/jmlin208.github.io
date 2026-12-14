@@ -312,7 +312,7 @@ Zed 的次要色是中性灰 `#747474`，在纸色上对比度只有 4.3:1，不
 | 次按钮 | 底 `--paper-deep`，字 `--ink`，1px `--line` 边 | 底 `--paper-hover`，边 `--line-strong` |
 | 图标按钮 | 28×28，无底无边，图标 `--ink-muted` | 图标 `--ink-strong`，底 `--accent-soft-hover` |
 
-一个页面最多一个主按钮。禁用的按钮照"焦点与禁用"一节：`opacity-50`、`cursor-not-allowed`，悬停不变化。按钮组件在 `packages/ui` 的 `Button`，目前只实现了次按钮。
+一个页面最多一个主按钮。禁用的按钮照"焦点与禁用"一节：`opacity-50`、`cursor-not-allowed`，悬停不变化。按钮组件在 `packages/ui` 的 `Button`，用 `variant` 选主按钮或次按钮，图标按钮还没实现。去别的页面的操作用同一个文件里的 `LinkButton`：外观一样，渲染成 `<a>`，可以右键复制地址，悬停时浏览器状态栏会显示去向。
 
 ### 切换按钮组
 
@@ -378,7 +378,7 @@ JSON 工具的输入和输出、Markdown 工具的源码区都用它。CodeMirro
 
 ### 快捷键
 
-`font-mono text-xs`，`--ink-strong`，底 `--key`，1px `--key-line` 边，`rounded-sm`，`px-1`，`inset-shadow-key`。
+`font-mono text-xs`，`--ink-strong`，底 `--key`，1px `--key-line` 边，`rounded-sm`，`px-1`，`inset-shadow-key`。用 `<kbd>`。欢迎页的操作项可以在右侧带一个，见"欢迎页与拖放"。
 
 ### 链接
 
@@ -411,9 +411,9 @@ Markdown 工具的预览区用它，照 Zed docs 的正文样式。内容放在�
 - **内嵌 HTML**：不渲染。成块的 HTML 显示成代码块（保留换行），行内的按原文显示，注释不显示。
 - **渲染出错**：预览区只显示一句报错，`font-sans text-sm`、`--danger`，源码区不受影响，改动源码后自动重试。
 
-### Markdown 欢迎页与拖放
+### 欢迎页与拖放
 
-进入 Markdown 工具先看到欢迎页，布局参照 Zed 的欢迎页。New file 进入 Split；拖入文件或用 Open file… 选文件后进入 Preview。
+要先拿到文件才能干活的工具，进入时先显示欢迎页，布局参照 Zed 的欢迎页。Markdown 和 QR 两个工具在用，组件是 `packages/ui` 的 `WelcomeScreen` 和 `WelcomeItem`，拖放用同一个包里的 `useFileDrop`。
 
 ```
               Preview Markdown
@@ -433,16 +433,58 @@ Markdown 工具的预览区用它，照 Zed docs 的正文样式。内容放在�
 | 标题 | 居中，`font-serif text-3xl`，`--ink-title`。用 h2，header 里的工具名已经是 h1 |
 | 副标题 | 居中，标题下方 8px，`--ink-muted` |
 | 分组标签 | 副标题下方 32px，`font-mono text-xs` 大写，`--ink-muted`；右侧一条 `--line-soft` 线，间隔 12px。取自 Zed |
-| 操作项 | 分组标签下方 8px，项与项之间 4px。每项高 32px，`px-2`，`rounded-sm`，`--ink`；图标 16px、`--ink-muted`，和文字间隔 12px；悬停底 `--paper-hover`。字号和间距照 Zed 欢迎页的列表，比普通按钮大 |
+| 操作项 | 分组标签下方 8px，项与项之间 4px。每项高 32px，`px-2`，`rounded-sm`，`--ink`；图标 16px、`--ink-muted`，和文字间隔 12px；悬停底 `--paper-hover`。字号和间距照 Zed 欢迎页的列表，比普通按钮大。有对应按键的项在右侧放一个"快捷键"，Zed 的欢迎页也是这样；只放真能用的按键（⌘N、⌘O 被浏览器占着，所以 Markdown 没有） |
 | 提示行 | 操作项下方 32px，居中，`text-sm`，`--ink-muted` |
+
+各工具的文案：
+
+| | Markdown | QR |
+| --- | --- | --- |
+| 标题 | Preview Markdown | Read a QR code |
+| 副标题 | Write it here, or open a file | From a screenshot, a photo, or any image |
+| 操作项 | New file（进 Split）、Open file…（进 Preview） | Open image…、Paste from clipboard（右侧 `⌘V`，非 Mac 是 `Ctrl+V`） |
+| 提示行 | Drop a Markdown file anywhere | Drop an image anywhere |
+| 有内容后拖入的遮罩 | Release to replace the current Markdown | Release to read this image |
+| 类型不对 | Only .md, .markdown and .txt files | Only image files |
+| 读取失败 | Couldn't read this file | Couldn't read this image |
+| 剪贴板 | | 没有图片：No image in the clipboard；不让读：Clipboard access was blocked. Press ⌘V instead |
 
 **拖动反馈**：浏览器在拖动过程中拿不到文件名，类型也判断不准，所以拖动时只提示松手后会怎样，类型等松手后再检查。
 
 - 欢迎页：外框换成 `--accent` 边、`--accent-soft` 底；提示行换成 `--accent` 的 "Release to open"。拖动中的提示优先于上一次的报错。
-- 编辑中：整个工作区上盖一层 `z-20` 遮罩，底是 90% 不透明的 `--paper`，1px `--accent` 边，正中写 "Release to replace the current Markdown"（`--accent`）。遮罩不拦截鼠标事件。
+- 有内容后：整个工作区上盖一层 `z-20` 遮罩，底是 90% 不透明的 `--paper`，1px `--accent` 边，正中写松手后会怎样（`--accent`）。遮罩不拦截鼠标事件。
 - 颜色过渡 100ms。只有拖动的是文件时才有反馈，在编辑器里拖动选中的文字不触发。
 
-**报错**：类型不对时显示 "Only .md, .markdown and .txt files"，读取失败时显示 "Couldn't read this file"，都是 `text-sm`、`--danger`。欢迎页的报错显示在提示行；编辑中的报错显示在 Preview 标签行右侧，规则同"代码面板"的面板标签：紧贴切换按钮左边，再编辑或成功拖入后消失。
+**报错**：都是 `text-sm`、`--danger`。欢迎页的报错显示在提示行；有内容后显示在面板标签行右侧，规则同"代码面板"的面板标签：紧贴按钮左边，不换行，下一次成功打开后消失（Markdown 再编辑也会消失）。
+
+### QR 识别
+
+有图片后是两栏：左边 `Image`，右边 `Result`。图片可以选文件、拖入或粘贴，再来一张直接替换。
+
+用户要的是结果，图片只是拿来核对的，所以两边的分量故意不一样：**页面上只有结果卡片带投影**，图片区平铺在纸面上。左图右结果的方向和另外两个工具一致，结果靠字号和投影抢眼，不靠位置。
+
+```
+Image                     [Open image…]     Result
+┌─────────────────────────────────────┐     ┌─────────────────────────────────────┐
+│ ░░░░░░┌───────────────┐░░░░░░░░░░░░ │     │ LINK                                │
+│ ░░░░░░│  原图，码描边  │░░░░░░░░░░░░ │     │ example.com                         │
+│ ░░░░░░└───────────────┘░░░░░░░░░░░░ │     │ https://example.com/docs/getting-…  │
+│ 900 × 900                           │     │ [Open link]  [Copy]                 │
+└─────────────────────────────────────┘     └─────────────────────────────────────┘
+```
+
+- **图片区**：底 `--paper-deep`，1px `--line-soft` 边，直角，不加投影。内边距 12px，图片按比例缩到框内、居中；白底的图因此看得出边界。左下角一行 `font-mono text-xs`、`--ink-muted` 写图片尺寸。标签行右侧是次按钮 `Open image…`。上下排列（`md` 以下）时图片区固定高 256px。
+- **描边**：识别到的码沿四角描 2px `--accent` 线（粗细不随图片缩放），内部铺 10% 的 `--accent`。
+- **编号**：一张图里多于一个码时才显示。圆形，底 `--accent`，数字 `--surface`、`font-mono`，圆心在描边的左上角；大小按图片长边的 1/32 算，缩放后大致固定。编号按阅读顺序，从上到下、同一排从左到右。
+- **结果卡片**：一个码一张，外观同代码面板（底 `--surface`，1px `--code-line` 边，直角，`shadow-card`），内边距 16px，卡片之间 16px，高度随内容，多了在右栏里滚动。从上到下：
+  - 标签：`font-mono text-xs` 大写、`--ink-muted`，和欢迎页的分组标签同款。写 `LINK` 或 `TEXT`；多于一个码时前面带编号，如 `1 · LINK`。
+  - 链接卡片（整段内容就是一个 `http(s)` 地址）：标签下方 8px 是域名，`font-serif text-2xl`、`--ink-strong`；再往下 4px 是完整地址，`font-mono text-sm leading-relaxed`，用"链接"样式，长了在任意位置折行。域名取的是真正要去的主机，带端口，国际化域名显示成 punycode，不做美化：这一行就是给人核对"这是哪个站"的。
+  - 文字卡片：标签下方 8px 是内容，`font-mono text-sm leading-relaxed`、`--code-ink`，保留换行。夹在里面的 `http(s)` 地址用"链接"样式，其他一律是普通文字。
+  - 按钮：内容下方 16px，按钮之间 8px。链接卡片是 `Open link` 和 `Copy`，文字卡片只有 `Copy`。`Copy` 复制整段内容，点后变成 `Copied`，1.5 秒后恢复。
+- **主按钮**：只有一条结果且是链接时，`Open link` 用主按钮；多条时都用次按钮，守住"一个页面最多一个主按钮"。链接都在新标签页打开。
+- **联动**：多于一个码时，鼠标悬停卡片（或键盘聚焦到卡片里的按钮），图上对应的描边加粗到 3px、填充加深到 25%；悬停图上的描边，对应卡片的边换成 `--accent`。这只是辅助，对应关系靠编号，编号一直显示。
+- **识别中**：一张卡片写 `Reading…`，`text-sm`、`--ink-muted`。
+- **没找到**：一张报错卡片（`--danger-line` 边、`shadow-card-danger`）。第一行 "No QR code found"，`--danger`；下面 4px 一行 `text-sm`、`--ink-muted` 的建议："Try a sharper image, or crop closer to the code."
 
 ## 接入（Tailwind 4）
 

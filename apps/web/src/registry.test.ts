@@ -15,6 +15,10 @@ describe("registry", () => {
     expect(findTool("markdown")?.name).toBe("Markdown Preview");
   });
 
+  it("finds the qr tool", () => {
+    expect(findTool("qr")?.name).toBe("QR Code Reader");
+  });
+
   it("returns undefined for an unknown id", () => {
     expect(findTool("nope")).toBeUndefined();
   });
