@@ -16,17 +16,11 @@ export async function readClipboardImage(): Promise<File | undefined> {
   return undefined;
 }
 
-export type LoadedImage = {
-  // 给 <img> 用的 object URL，不用时由调用方 revoke
-  url: string;
-  pixels: Pixels;
-};
-
-// 浏览器解不开这张图时抛错
-export async function loadImage(file: Blob): Promise<LoadedImage> {
+// 取出图片的像素。浏览器解不开这张图时抛错
+export async function readPixels(file: Blob): Promise<Pixels> {
   const url = URL.createObjectURL(file);
   try {
-    // 和预览一样走 <img>：尺寸、EXIF 方向都和显示出来的一致，描边才对得上
+    // 走 <img>：浏览器能显示的格式都能读，包括 SVG
     const img = new Image();
     img.src = url;
     await img.decode();
@@ -40,9 +34,8 @@ export async function loadImage(file: Blob): Promise<LoadedImage> {
     context.fillStyle = "#fff";
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(img, 0, 0);
-    return { url, pixels: context.getImageData(0, 0, canvas.width, canvas.height) };
-  } catch (error) {
+    return context.getImageData(0, 0, canvas.width, canvas.height);
+  } finally {
     URL.revokeObjectURL(url);
-    throw error;
   }
 }

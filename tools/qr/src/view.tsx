@@ -1,27 +1,17 @@
 import { Button, FileInput, PanelLabel, useFileDrop, WelcomeItem, WelcomeScreen } from "@pocket/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { decodeQrCodes, type QrCode } from "./decoder";
-import { imageAccept, loadImage, pickImageFile, readClipboardImage } from "./image";
-import { ImageView } from "./ImageView";
+import { imageAccept, pickImageFile, readClipboardImage, readPixels } from "./image";
 import { Results } from "./Results";
-
-type Opened = {
-  url: string;
-  width: number;
-  height: number;
-  // 还在识别时是 undefined
-  codes: QrCode[] | undefined;
-};
 
 // 只用来决定快捷键提示怎么写
 const pasteKey =
   typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘V" : "Ctrl+V";
 
 export default function QrView() {
-  const [image, setImage] = useState<Opened>();
+  // undefined：还没读过图片；codes 为 undefined：正在识别
+  const [result, setResult] = useState<{ codes: QrCode[] | undefined }>();
   const [error, setError] = useState<string>();
-  // 多码时正指着的那个，图上的描边和结果卡片一起加深
-  const [active, setActive] = useState<number>();
   const input = useRef<HTMLInputElement>(null);
   // 连着打开几张时只认最后一张
   const latest = useRef(0);
@@ -34,23 +24,17 @@ export default function QrView() {
     }
 
     const turn = ++latest.current;
-    let loaded;
+    let pixels;
     try {
-      loaded = await loadImage(file);
+      pixels = await readPixels(file);
     } catch {
       if (turn === latest.current) setError("Couldn't read this image");
       return;
     }
-    if (turn !== latest.current) {
-      URL.revokeObjectURL(loaded.url);
-      return;
-    }
+    if (turn !== latest.current) return;
 
-    const { url, pixels } = loaded;
     setError(undefined);
-    setActive(undefined);
-    // 先把图显示出来，识别完再补上结果
-    setImage({ url, width: pixels.width, height: pixels.height, codes: undefined });
+    setResult({ codes: undefined });
 
     let codes: QrCode[] = [];
     try {
@@ -58,16 +42,9 @@ export default function QrView() {
     } catch {
       // 解码器自己出错，按没找到处理
     }
-    setImage((current) => (current?.url === url ? { ...current, codes } : current));
+    if (turn === latest.current) setResult({ codes });
   }, []);
   const dragging = useFileDrop(openFiles);
-
-  // 换图或离开工具时释放上一张
-  const url = image?.url;
-  useEffect(() => {
-    if (!url) return;
-    return () => URL.revokeObjectURL(url);
-  }, [url]);
 
   useEffect(() => {
     const onPaste = (event: ClipboardEvent) => {
@@ -97,7 +74,7 @@ export default function QrView() {
   const fileInput = <FileInput ref={input} accept={imageAccept} onFiles={openFiles} />;
   const pickFile = () => input.current?.click();
 
-  if (!image) {
+  if (!result) {
     return (
       <WelcomeScreen
         title="Read a QR code"
@@ -121,7 +98,7 @@ export default function QrView() {
     );
   }
 
-  const imageActions = (
+  const actions = (
     <>
       {error && (
         <span role="status" className="text-sm whitespace-nowrap text-danger">
@@ -132,29 +109,14 @@ export default function QrView() {
     </>
   );
 
+  // 不显示图片，只列出读到的内容
   return (
-    <div className="relative grid h-full grid-cols-1 gap-6 md:grid-cols-2">
-      <section className="flex min-h-0 flex-col">
-        <PanelLabel title="Image" actions={imageActions} />
-        {/* 上下排列时给个固定高度，不然图片是绝对定位的，这一格会被结果挤没 */}
-        <div className="h-64 md:h-auto md:min-h-0 md:flex-1">
-          <ImageView
-            url={image.url}
-            width={image.width}
-            height={image.height}
-            codes={image.codes ?? []}
-            active={active}
-            onActive={setActive}
-          />
-        </div>
-      </section>
-      <section className="flex min-h-0 flex-col">
-        <PanelLabel title="Result" />
-        {/* 右边和下边各留 4px，卡片的投影才不会被滚动容器裁掉 */}
-        <div className="min-h-0 flex-1 overflow-auto pr-1 pb-1">
-          <Results codes={image.codes} active={active} onActive={setActive} />
-        </div>
-      </section>
+    <div className="relative flex h-full flex-col">
+      <PanelLabel title="Result" actions={actions} />
+      {/* 右边和下边各留 4px，卡片的投影才不会被滚动容器裁掉 */}
+      <div className="min-h-0 flex-1 overflow-auto pr-1 pb-1">
+        <Results codes={result.codes} />
+      </div>
       {fileInput}
       {/* 不拦鼠标事件，拖放照常落到下面的元素上 */}
       {dragging && (

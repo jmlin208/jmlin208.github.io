@@ -3,8 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { QrCode } from "./decoder";
 import { Results } from "./Results";
 
-const render = (codes: QrCode[] | undefined, active?: number) =>
-  renderToStaticMarkup(<Results codes={codes} active={active} />);
+const render = (codes: QrCode[] | undefined) => renderToStaticMarkup(<Results codes={codes} />);
 
 // 取出某个文字对应的 <a> 标签
 const anchor = (html: string, label: string) =>
@@ -68,11 +67,11 @@ describe("results", () => {
   });
 
   describe("several codes", () => {
-    const html = render([{ text: "https://a.example/" }, { text: "plain" }], 1);
+    const html = render([{ text: "https://a.example/" }, { text: "plain" }]);
 
-    it("numbers the cards", () => {
-      expect(html).toMatch(/<p[^>]*uppercase[^>]*>1 · Link<\/p>/);
-      expect(html).toMatch(/<p[^>]*uppercase[^>]*>2 · Text<\/p>/);
+    it("gives each its own card, in the order they were read", () => {
+      const labels = html.match(/<p[^>]*uppercase[^>]*>[^<]*<\/p>/g) ?? [];
+      expect(labels.map((label) => label.replace(/<[^>]*>/g, ""))).toEqual(["Link", "Text"]);
     });
 
     // 一页最多一个主按钮
@@ -83,15 +82,5 @@ describe("results", () => {
     it("offers Copy on every card", () => {
       expect(html.match(/<button[^>]*>Copy<\/button>/g)).toHaveLength(2);
     });
-
-    it("marks the active card", () => {
-      const cards = html.match(/<li[^>]*>/g) ?? [];
-      expect(cards[0]).toContain("border-code-line");
-      expect(cards[1]).toContain("border-accent");
-    });
-  });
-
-  it("does not number a single card", () => {
-    expect(render([{ text: "plain" }])).toMatch(/<p[^>]*uppercase[^>]*>Text<\/p>/);
   });
 });
