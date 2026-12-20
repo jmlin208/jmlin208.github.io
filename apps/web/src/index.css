@@ -3,22 +3,50 @@
 @source "../../../packages/editor/src";
 @source "../../../tools";
 
+/* 默认跟随系统；用户手动选的主题记在 <html data-theme>，由 index.html 的脚本在首屏前套上 */
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
+}
 
-  --paper: hsl(50 25% 96%);
-  --ink: hsl(220 13% 34%);
-  --ink-title: hsl(220 92% 42%);
-  --line: hsl(220 13% 80%);
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* 颜色都写成 light-dark(浅色, 深色)，跟着上面的 color-scheme 取值 */
+:root {
+  --paper: light-dark(hsl(50 25% 96%), hsl(220 13% 7.5%));
+  --ink: light-dark(hsl(220 13% 34%), hsl(220 14% 70%));
+  --ink-title: light-dark(hsl(220 92% 42%), hsl(220 92% 80%));
+  --line: light-dark(hsl(220 13% 80%), hsl(220 13% 20%));
 
   --paper-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='4' intercept='-1.5'/%3E%3CfeFuncG type='linear' slope='4' intercept='-1.5'/%3E%3CfeFuncB type='linear' slope='4' intercept='-1.5'/%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --paper-noise-opacity: 0.024;
+}
+
+/* 噪点强弱是数字，light-dark() 只接受颜色，深色单独写。同样的噪点在深色底上更显眼，所以减半 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper-noise-opacity: 0.012;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper-noise-opacity: 0.012;
 }
 
 @layer base {
   html {
     background: var(--paper);
     color: var(--ink);
+  }
+
+  /* 应用自成一层，Base UI 挂到 body 上的弹层总在页面内容上面，不受页面里 z-index 影响 */
+  #root {
+    isolation: isolate;
   }
 
   /* 纸面噪点，盖在所有内容之上 */
@@ -41,61 +69,61 @@
 
 :root {
   /* 文字 */
-  --ink-strong: hsl(0 0% 0%);
-  --ink-muted: hsl(220 9% 43%);
-  --code-ink: hsl(220 13% 10%);
+  --ink-strong: light-dark(hsl(0 0% 0%), hsl(220 13% 95%));
+  --ink-muted: light-dark(hsl(220 9% 43%), hsl(220 10% 52%));
+  --code-ink: light-dark(hsl(220 13% 10%), hsl(220 13% 95%));
 
   /* 强调色 */
-  --accent: hsl(220 92% 42%);
-  --accent-soft: hsl(220 93% 42% / 0.1);
-  --accent-soft-hover: hsl(220 93% 42% / 0.15);
-  --link-underline: hsl(220 93% 42% / 0.2);
-  --link-underline-hover: hsl(220 93% 42% / 0.5);
-  --focus-ring: hsl(220 92% 42% / 0.5);
+  --accent: light-dark(hsl(220 92% 42%), hsl(220 93% 75%));
+  --accent-soft: light-dark(hsl(220 93% 42% / 0.1), hsl(220 93% 42% / 0.25));
+  --accent-soft-hover: light-dark(hsl(220 93% 42% / 0.15), hsl(220 93% 42% / 0.4));
+  --link-underline: light-dark(hsl(220 93% 42% / 0.2), hsl(220 92% 80% / 0.4));
+  --link-underline-hover: light-dark(hsl(220 93% 42% / 0.5), hsl(220 92% 80% / 0.8));
+  --focus-ring: light-dark(hsl(220 92% 42% / 0.5), hsl(220 93% 75% / 0.5));
 
   /* 线 */
-  --line-soft: hsl(220 13% 90%);
-  --line-strong: hsl(220 13% 70%);
-  --line-field: hsl(220 50% 45% / 0.2);
-  --divider: hsl(220 50% 45% / 0.1);
+  --line-soft: light-dark(hsl(220 13% 90%), hsl(220 13% 15%));
+  --line-strong: light-dark(hsl(220 13% 70%), hsl(220 13% 40%));
+  --line-field: light-dark(hsl(220 50% 45% / 0.2), hsl(220 90% 80% / 0.1));
+  --divider: light-dark(hsl(220 50% 45% / 0.1), hsl(220 13% 12%));
 
   /* 面 */
-  --surface: hsl(0 0% 100%);
-  --paper-deep: hsl(50 25% 92%);
-  --paper-hover: hsl(50 25% 88%);
+  --surface: light-dark(hsl(0 0% 100%), hsl(220 13% 5%));
+  --paper-deep: light-dark(hsl(50 25% 92%), hsl(220 13% 8%));
+  --paper-hover: light-dark(hsl(50 25% 88%), hsl(220 13% 11%));
 
   /* 代码面板 */
-  --code-line: hsl(220 93% 42% / 0.3);
-  --code-shadow: hsl(220 93% 42% / 0.07);
+  --code-line: light-dark(hsl(220 93% 42% / 0.3), hsl(220 93% 70% / 0.3));
+  --code-shadow: light-dark(hsl(220 93% 42% / 0.07), hsl(220 93% 70% / 0.1));
 
   /* 主按钮 */
-  --primary: hsl(220 60% 95%);
-  --primary-hover: hsl(220 60% 93%);
-  --primary-ink: hsl(220 60% 30%);
-  --primary-line: hsl(220 60% 40% / 0.2);
-  --primary-line-hover: hsl(220 60% 50% / 0.2);
-  --primary-shadow: hsl(220 40% 60% / 0.1);
+  --primary: light-dark(hsl(220 60% 95%), hsl(220 90% 30% / 0.5));
+  --primary-hover: light-dark(hsl(220 60% 93%), hsl(220 90% 50% / 0.4));
+  --primary-ink: light-dark(hsl(220 60% 30%), hsl(220 90% 95%));
+  --primary-line: light-dark(hsl(220 60% 40% / 0.2), hsl(220 90% 80% / 0.2));
+  --primary-line-hover: light-dark(hsl(220 60% 50% / 0.2), hsl(220 90% 80% / 0.4));
+  --primary-shadow: light-dark(hsl(220 40% 60% / 0.1), hsl(220 50% 60% / 0.15));
 
   /* 快捷键 */
-  --key: hsl(0 0% 94%);
-  --key-line: hsl(0 0% 80%);
-  --key-shadow: hsl(0 0% 90%);
+  --key: light-dark(hsl(0 0% 94%), hsl(220 20% 10%));
+  --key-line: light-dark(hsl(0 0% 80%), hsl(220 13% 20%));
+  --key-shadow: light-dark(hsl(0 0% 90%), hsl(220 13% 20%));
 
   /* 报错 */
-  --danger: hsl(0 72% 40%);
-  --danger-soft: hsl(0 90% 50% / 0.06);
-  --danger-line: hsl(0 90% 50% / 0.3);
+  --danger: light-dark(hsl(0 72% 40%), hsl(0 90% 80%));
+  --danger-soft: light-dark(hsl(0 90% 50% / 0.06), hsl(0 90% 60% / 0.1));
+  --danger-line: light-dark(hsl(0 90% 50% / 0.3), hsl(0 90% 80% / 0.3));
 
   /* 首页工具卡片 */
-  --card: hsl(220 60% 98% / 0.4);
-  --card-hover: hsl(220 60% 93% / 0.5);
-  --card-line: hsl(220 60% 40% / 0.15);
-  --card-line-hover: hsl(220 60% 50% / 0.2);
+  --card: light-dark(hsl(220 60% 98% / 0.4), hsl(220 90% 95% / 0.01));
+  --card-hover: light-dark(hsl(220 60% 93% / 0.5), hsl(220 90% 50% / 0.05));
+  --card-line: light-dark(hsl(220 60% 40% / 0.15), hsl(220 90% 90% / 0.05));
+  --card-line-hover: light-dark(hsl(220 60% 50% / 0.2), hsl(220 90% 80% / 0.2));
 
   /* 表格 */
-  --table-head: hsl(220 50% 90% / 0.4);
-  --table-line: hsl(220 93% 42% / 0.15);
-  --table-stripe: hsl(220 10% 90% / 0.4);
+  --table-head: light-dark(hsl(220 50% 90% / 0.4), hsl(220 50% 50% / 0.15));
+  --table-line: light-dark(hsl(220 93% 42% / 0.15), hsl(220 93% 70% / 0.15));
+  --table-stripe: light-dark(hsl(220 10% 90% / 0.4), hsl(220 10% 50% / 0.1));
 }
 
 /* 标题用系统衬线：macOS 上是 Charter，Windows 上回退到 Georgia */
@@ -161,6 +189,12 @@
 }
 
 @layer base {
+  /* Tailwind 4 去掉了按钮默认的手型，这里加回来。禁用的按钮由组件写 cursor-not-allowed，工具类优先级更高 */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
   :focus-visible {
     outline: 3px solid var(--focus-ring);
   }

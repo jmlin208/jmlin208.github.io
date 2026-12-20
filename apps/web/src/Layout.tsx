@@ -1,5 +1,6 @@
 import { Link, Outlet, useMatch } from "react-router";
 import { findTool } from "./registry";
+import { ThemeSelect } from "./ThemeSelect";
 import { useUserWidth } from "./width-setting";
 import { WidthSwitch } from "./WidthSwitch";
 
@@ -19,13 +20,20 @@ export function Layout() {
             <span aria-hidden="true" className="text-ink-muted">
               /
             </span>
-            <h1 className="text-ink">{tool.name}</h1>
-            {/* 按钮会继承 header 的衬线字体，这里改回 sans；窄屏下隐藏，header 保持一行 */}
-            <div className="ml-auto hidden self-center font-sans md:block">
-              <WidthSwitch toolWidth={tool.width} userWidth={userWidth} onChange={setUserWidth} />
-            </div>
+            {/* 窄屏下放不下时截断，header 保持一行 */}
+            <h1 className="min-w-0 truncate text-ink">{tool.name}</h1>
           </>
         )}
+        {/* 控件会继承 header 的衬线字体，这里改回 sans */}
+        <div className="ml-auto flex items-center gap-4 self-center font-sans">
+          {/* 宽度切换只在工具页；窄屏下隐藏，header 保持一行 */}
+          {tool && (
+            <div className="hidden md:block">
+              <WidthSwitch toolWidth={tool.width} userWidth={userWidth} onChange={setUserWidth} />
+            </div>
+          )}
+          <ThemeSelect />
+        </div>
       </header>
       <main className="flex min-h-0 flex-1 flex-col overflow-y-auto p-8">
         <Outlet context={userWidth} />

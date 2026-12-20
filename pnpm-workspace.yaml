@@ -4,6 +4,7 @@ packages:
   - packages/*
 
 catalog:
+  "@base-ui/react": ^1.10.0
   "@codemirror/autocomplete": ^6.20.4
   "@codemirror/commands": ^6.11.2
   "@codemirror/lang-json": ^6.0.2
@@ -19,6 +20,8 @@ catalog:
   "@vitejs/plugin-react": ^6.3.0
   jsonc-parser: ^3.3.1
   jsonrepair: ^3.15.0
+  lucide-react: ^1.93.0
+  motion: ^15.0.3
   qr: ^0.7.2
   react: ^19.3.1
   react-dom: ^19.3.1

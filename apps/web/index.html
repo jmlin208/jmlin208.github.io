@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
     <title>Pocket</title>
+    <script>
+      // 在画出页面前套上用户选的主题，免得刷新时先闪一下系统主题。键名和取值见 theme-setting.ts
+      try {
+        const theme = localStorage.getItem("pocket.theme");
+        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

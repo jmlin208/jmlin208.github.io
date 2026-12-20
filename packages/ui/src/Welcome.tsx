@@ -1,4 +1,6 @@
+import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { Icon } from "./Icon";
 
 type WelcomeScreenProps = {
   title: string;
@@ -60,8 +62,7 @@ export function WelcomeScreen({
 }
 
 type WelcomeItemProps = {
-  // 16×16 画布上的 SVG 路径
-  icon: string;
+  icon: LucideIcon;
   // 显示在右侧的快捷键，比如 "⌘V"；只是提示，按键由调用方自己监听
   shortcut?: string;
   onClick: () => void;
@@ -75,18 +76,7 @@ export function WelcomeItem({ icon, shortcut, onClick, children }: WelcomeItemPr
       className="flex h-8 w-full items-center gap-3 rounded-sm px-2 text-ink transition-colors duration-100 hover:bg-paper-hover"
       onClick={onClick}
     >
-      <svg
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-        className="size-4 shrink-0 text-ink-muted"
-      >
-        <path d={icon} />
-      </svg>
+      <Icon icon={icon} className="text-ink-muted" />
       {children}
       {shortcut && (
         <kbd className="ml-auto rounded-sm border border-key-line bg-key px-1 font-mono text-xs text-ink-strong inset-shadow-key">

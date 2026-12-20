@@ -1,4 +1,5 @@
 import { FileInput, WelcomeItem, WelcomeScreen } from "@pocket/ui";
+import { FolderOpen, Plus } from "lucide-react";
 import { useRef } from "react";
 import { fileAccept } from "./file";
 
@@ -21,10 +22,10 @@ export function Welcome({ dragging, error, onNew, onOpen }: WelcomeProps) {
       dragging={dragging}
       error={error}
     >
-      <WelcomeItem icon="M8 3.5v9M3.5 8h9" onClick={onNew}>
+      <WelcomeItem icon={Plus} onClick={onNew}>
         New file
       </WelcomeItem>
-      <WelcomeItem icon="M2 3.5h4L7.5 5h6.5v7.5H2z" onClick={() => input.current?.click()}>
+      <WelcomeItem icon={FolderOpen} onClick={() => input.current?.click()}>
         Open file…
       </WelcomeItem>
       <FileInput ref={input} accept={fileAccept} onFiles={onOpen} />

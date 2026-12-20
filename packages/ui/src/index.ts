@@ -1,6 +1,9 @@
 export { Button, LinkButton } from "./Button";
 export { FileInput } from "./FileInput";
+export { Icon } from "./Icon";
 export { Panel, PanelLabel } from "./Panel";
+export { Select } from "./Select";
+export type { SelectOption } from "./Select";
 export { Textarea } from "./Textarea";
 export { ToggleGroup } from "./ToggleGroup";
 export type { ToggleOption } from "./ToggleGroup";

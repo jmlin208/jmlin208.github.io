@@ -1,4 +1,5 @@
 import { Button, FileInput, PanelLabel, useFileDrop, WelcomeItem, WelcomeScreen } from "@pocket/ui";
+import { ClipboardPaste, ImageIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { decodeQrCodes, type QrCode } from "./decoder";
 import { imageAccept, pickImageFile, readClipboardImage, readPixels } from "./image";
@@ -83,14 +84,10 @@ export default function QrView() {
         dragging={dragging}
         error={error}
       >
-        <WelcomeItem icon="M2 3h12v10H2zM2 11l3.5-3.5 3 3 2-2L14 12" onClick={pickFile}>
+        <WelcomeItem icon={ImageIcon} onClick={pickFile}>
           Open image…
         </WelcomeItem>
-        <WelcomeItem
-          icon="M5.5 3.5h-2v10h9v-10h-2M5.5 2h5v3h-5z"
-          shortcut={pasteKey}
-          onClick={pasteFromClipboard}
-        >
+        <WelcomeItem icon={ClipboardPaste} shortcut={pasteKey} onClick={pasteFromClipboard}>
           Paste from clipboard
         </WelcomeItem>
         {fileInput}

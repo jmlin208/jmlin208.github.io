@@ -18,6 +18,7 @@
     "@codemirror/view": "catalog:",
     "@pocket/editor": "workspace:*",
     "@pocket/ui": "workspace:*",
+    "lucide-react": "catalog:",
     "react-markdown": "catalog:",
     "rehype-highlight": "catalog:",
     "remark-gfm": "catalog:"

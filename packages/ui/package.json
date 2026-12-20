@@ -11,6 +11,11 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint -c ../../.oxlintrc.json src"
   },
+  "dependencies": {
+    "@base-ui/react": "catalog:",
+    "lucide-react": "catalog:",
+    "motion": "catalog:"
+  },
   "devDependencies": {
     "@pocket/tsconfig": "workspace:*",
     "@types/react": "catalog:",
