@@ -73,13 +73,13 @@ export function WelcomeItem({ icon, shortcut, onClick, children }: WelcomeItemPr
   return (
     <button
       type="button"
-      className="flex h-8 w-full items-center gap-3 rounded-sm px-2 text-ink transition-colors duration-100 hover:bg-paper-hover"
+      className="flex h-8 w-full items-center gap-3 rounded-squircle-sm px-2 text-ink transition-colors duration-100 hover:bg-paper-hover"
       onClick={onClick}
     >
       <Icon icon={icon} className="text-ink-muted" />
       {children}
       {shortcut && (
-        <kbd className="ml-auto rounded-sm border border-key-line bg-key px-1 font-mono text-xs text-ink-strong inset-shadow-key">
+        <kbd className="ml-auto rounded-squircle-sm border border-key-line bg-key px-1 font-mono text-xs text-ink-strong inset-shadow-key">
           {shortcut}
         </kbd>
       )}

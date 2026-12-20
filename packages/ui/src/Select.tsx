@@ -58,8 +58,9 @@ export function Select<T extends string>({ label, value, options, onChange }: Se
         aria-label={label}
         title={label}
         className={[
-          "inline-flex h-7 items-center gap-1.5 rounded-sm border border-line bg-paper-deep px-2",
+          "inline-flex h-7 items-center gap-1.5 rounded-squircle-sm border border-line bg-paper-deep px-2",
           "text-sm text-ink transition-colors duration-100 select-none",
+          // 不加按下缩放：弹层在按下的瞬间就打开，触发按钮拿不到 :active
           "hover:border-line-strong hover:bg-paper-hover",
           "data-popup-open:border-line-strong data-popup-open:bg-paper-hover",
         ].join(" ")}
@@ -104,19 +105,19 @@ export function Select<T extends string>({ label, value, options, onChange }: Se
               {/* 弹层照代码面板：实底、细边、硬边投影 */}
               <Base.Popup
                 render={popup}
-                className="min-w-(--anchor-width) origin-(--transform-origin) rounded-sm border border-line bg-surface p-1 shadow-card outline-none"
+                className="min-w-(--anchor-width) origin-(--transform-origin) rounded-squircle-sm border border-line bg-surface p-1 shadow-card outline-none"
               >
                 <Base.List>
                   {options.map((option) => (
                     <Base.Item
                       key={option.value}
                       value={option.value}
-                      className="group relative flex h-7 cursor-pointer items-center gap-1.5 rounded-xs px-2 text-sm text-ink outline-none select-none data-selected:text-accent"
+                      className="group relative flex h-7 cursor-pointer items-center gap-1.5 rounded-squircle-xs px-2 text-sm text-ink outline-none select-none data-selected:text-accent"
                     >
                       {option.value === highlighted && (
                         <motion.span
                           layoutId={highlightId}
-                          className="absolute inset-0 rounded-xs bg-paper-hover"
+                          className="absolute inset-0 rounded-squircle-xs bg-paper-hover"
                           transition={{ type: "spring", duration: 0.2, bounce: 0 }}
                         />
                       )}

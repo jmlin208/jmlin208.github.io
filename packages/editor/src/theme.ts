@@ -46,7 +46,9 @@ const theme = EditorView.theme({
     backgroundColor: "var(--accent-soft)",
     border: "none",
     color: "var(--accent)",
-    borderRadius: "2px",
+    // 圆角变量和 squircle 的说明见 index.css
+    borderRadius: "var(--squircle-xs)",
+    cornerShape: "squircle",
   },
 
   // 默认的聚焦态选择器优先级更高，要一起覆盖
@@ -92,7 +94,8 @@ const theme = EditorView.theme({
     fontSize: "inherit",
     backgroundColor: "var(--surface)",
     border: "1px solid var(--line-field)",
-    borderRadius: "4px",
+    borderRadius: "var(--squircle-sm)",
+    cornerShape: "squircle",
     outline: "none",
     transition: "border-color 100ms",
   },
@@ -104,7 +107,8 @@ const theme = EditorView.theme({
     backgroundImage: "none",
     backgroundColor: "var(--paper-deep)",
     border: "1px solid var(--line)",
-    borderRadius: "4px",
+    borderRadius: "var(--squircle-sm)",
+    cornerShape: "squircle",
     cursor: "pointer",
     transition: "background-color 100ms, border-color 100ms",
   },

@@ -5,9 +5,12 @@ import JsonView from "./view";
 // SSR 不执行 effect，不会创建 CodeMirror，只检查静态结构
 const html = renderToStaticMarkup(<JsonView />);
 
-// 取出某个按钮的属性串
+// 取出某个按钮的属性串；按钮文字可能包在 span 里，比较时去掉标签
 function attrs(label: string) {
-  return html.match(new RegExp(`<button([^>]*)>${label}</button>`))?.[1] ?? "";
+  for (const match of html.matchAll(/<button([^>]*)>(.*?)<\/button>/g)) {
+    if ((match[2] ?? "").replace(/<[^>]*>/g, "") === label) return match[1] ?? "";
+  }
+  return "";
 }
 
 describe("json view", () => {

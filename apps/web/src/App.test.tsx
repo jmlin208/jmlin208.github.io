@@ -45,7 +45,9 @@ describe("app shell", () => {
   it("tool page: header has the width switch, defaulting to Medium", () => {
     const { header } = render("/tools/json");
     expect(header).toContain('aria-label="Width"');
-    expect(header).toMatch(/<button[^>]*aria-pressed="true"[^>]*>Medium<\/button>/);
+    // 按钮里还有滑块和包文字的 span，比较时去掉标签
+    const pressed = header.match(/<button[^>]*aria-pressed="true"[^>]*>(.*?)<\/button>/)?.[1] ?? "";
+    expect(pressed.replace(/<[^>]*>/g, "")).toBe("Medium");
   });
 
   // 窄屏下三档宽度几乎一样，隐藏控件让 header 保持一行

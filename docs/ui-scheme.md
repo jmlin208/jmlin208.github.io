@@ -19,7 +19,7 @@
 2. **层级靠字体和颜色区分，不靠粗细**。标题用衬线体，全站文字都是 400 字重。
 3. **线条带一点蓝，半透明**，不用纯灰。
 4. **只用硬边投影**。代码面板右下有 4px 偏移的实色投影；按钮和按键底部有 1–2px 内阴影，像实体按键。不用模糊投影。
-5. **圆角很小**。控件 4px，面板直角。
+5. **圆角很小**。控件 4px，面板直角。支持的浏览器里所有圆角都换成 macOS 那种连续曲率圆角（squircle），半径翻倍，视觉上和原来差不多大，只是转角更顺。
 
 ## 考虑过的做法
 
@@ -206,13 +206,13 @@ Zed 的次要色是中性灰 `#747474`，在纸色上对比度只有 4.3:1，不
 
 ## 圆角
 
-| Tailwind | 值 | 用在 | 来源 |
+| 类名 | 值 | 用在 | 来源 |
 | --- | --- | --- | --- |
-| `rounded-none` | 0 | 代码面板 | Zed |
-| `rounded-xs` | 2px | 分组标题、行内代码 | Zed 分组标题 2px、行内代码 3px，统一成 2px |
-| `rounded-sm` | 4px | 按钮、输入框、快捷键 | Zed |
+| `rounded-none` | 0 | 代码面板、QR 结果卡片、欢迎页外框、Markdown 代码块和表格 | Zed |
+| `rounded-squircle-xs` | 2px；支持 `corner-shape` 时 4px squircle | 分组标题、行内代码、下拉选项和高亮块、编辑器折叠占位 | Zed 分组标题 2px、行内代码 3px，统一成 2px |
+| `rounded-squircle-sm` | 4px；支持 `corner-shape` 时 8px squircle | 按钮、切换按钮组、下拉的触发按钮和弹层、输入框（含编辑器查找栏）、快捷键、欢迎页操作项、首页卡片 | Zed |
 
-不用更大的圆角。
+不用更大的圆角，也不再直接用 Tailwind 的 `rounded-xs`/`rounded-sm`。两个 `rounded-squircle-*` 是 `index.css` 里的 `@utility`，半径来自 `--squircle-xs`、`--squircle-sm` 两个变量（CodeMirror 主题写在 JS 里，直接引用变量，再加 `cornerShape: "squircle"`）。`corner-shape: squircle` 目前只有 Chromium 支持，其他浏览器是普通圆角。同样半径下 squircle 显得更方，半径翻倍后削掉的角和原来的圆角相当，所以两边视觉分量一致。
 
 ## 投影
 
@@ -228,8 +228,10 @@ Zed 的次要色是中性灰 `#747474`，在纸色上对比度只有 4.3:1，不
 ## 动效
 
 - 颜色、底色、边框、投影的过渡：100ms（`transition-colors duration-100`，涉及投影时用 `transition-all`）。取自 Zed。
+- 按钮按下：缩到 97%，100ms（`transition duration-100`，`transition` 才包含缩放）。macOS 原生按钮按下只变暗，缩放借的是 iOS 的手感。推导。
 - 分组标题的展开箭头旋转：200ms。取自 Zed。
-- 系统开启"减少动态效果"时，取消所有过渡。
+- 切换按钮组的滑块：弹簧 0.2s、不回弹。推导。
+- 系统开启"减少动态效果"时，取消所有过渡；motion 的位移和缩放动画由 `main.tsx` 的 `MotionConfig reducedMotion="user"` 去掉。
 
 ## 层级
 
@@ -293,7 +295,7 @@ Zed 的次要色是中性灰 `#747474`，在纸色上对比度只有 4.3:1，不
 
 ### 分组标题（工具多了再用）
 
-`text-sm`、`--accent`，高 32px，`px-1`，`rounded-xs`。悬停时底色变 `--paper-hover`。右侧有一个 `❯`，60% 不透明度，展开时旋转 90°。
+`text-sm`、`--accent`，高 32px，`px-1`，`rounded-squircle-xs`。悬停时底色变 `--paper-hover`。右侧有一个 `❯`，60% 不透明度，展开时旋转 90°。
 
 ### 页面标题与说明
 
@@ -304,11 +306,11 @@ Zed 的次要色是中性灰 `#747474`，在纸色上对比度只有 4.3:1，不
 
 ### 按钮
 
-所有按钮：高 28px、`text-sm`、`px-2`、`rounded-sm`，带图标时图标和文字间距 6px。
+所有按钮：高 28px、`text-sm`、`px-2`、`rounded-squircle-sm`，带图标时图标和文字间距 6px。按下时缩到 97%；禁用时不缩。
 
 | 类型 | 默认 | 悬停 |
 | --- | --- | --- |
-| 主按钮 | 底 `--primary`，字 `--primary-ink`，1px `--primary-line` 边，`inset-shadow-press` | 底 `--primary-hover`，边 `--primary-line-hover`，去掉内阴影，像被按下去 |
+| 主按钮 | 底 `--primary`，字 `--primary-ink`，1px `--primary-line` 边，`inset-shadow-press` | 底 `--primary-hover`，边 `--primary-line-hover`；按下时再去掉内阴影，像按键被压下去 |
 | 次按钮 | 底 `--paper-deep`，字 `--ink`，1px `--line` 边 | 底 `--paper-hover`，边 `--line-strong` |
 | 图标按钮 | 28×28，无底无边，图标 `--ink-muted` | 图标 `--ink-strong`，底 `--accent-soft-hover` |
 
@@ -318,15 +320,15 @@ Zed 的次要色是中性灰 `#747474`，在纸色上对比度只有 4.3:1，不
 
 用于在几个视图之间切换，例如 JSON 工具输出面板的 Editor / Tree / Graph、Markdown 工具的 Split / Preview。推导，Zed 没有对应组件。组件是 `packages/ui` 的 `ToggleGroup`。
 
-- 每个按钮：高 28px、`px-2`、`text-sm`、`rounded-sm`，按钮之间 4px，颜色过渡 100ms。外层 `role="group"` 加 `aria-label`，每个按钮带 `aria-pressed`。
-- 选中项：字 `--accent`，底 `--accent-soft`。
+- 每个按钮：高 28px、`px-2`、`text-sm`、`rounded-squircle-sm`，按钮之间 4px，颜色过渡 100ms，按下时缩到 97%。外层 `role="group"` 加 `aria-label`，每个按钮带 `aria-pressed`。
+- 选中项：字 `--accent`，底 `--accent-soft`。底色是一个滑块，切换时从旧选项滑到新选项（motion 的 `layoutId`，弹簧 0.2s、不回弹，和下拉里的高亮块一样），像 macOS 的分段控件。
 - 未选中项：字 `--ink-muted`，悬停时换成 `--ink-strong`。
 - 还没实现的项：`aria-disabled="true"` 加 `title` 提示（如 "Coming soon"），`opacity-50`、`cursor-not-allowed`，点击无反应。不用 `disabled`，因为有的浏览器在禁用按钮上不显示 title 提示。
-- 整组禁用：外层 `opacity-50`，`title` 写在外层上说明原因；每个按钮 `aria-disabled="true"`、`cursor-not-allowed`，点击和悬停都无反应。选中项保留 `--accent` 字和 `--accent-soft` 底，禁用时仍看得出当前是哪一项。
+- 整组禁用：外层 `opacity-50`，`title` 写在外层上说明原因；每个按钮 `aria-disabled="true"`、`cursor-not-allowed`，点击和悬停都无反应。选中项保留 `--accent` 字和 `--accent-soft` 底（滑块停在当前项上），禁用时仍看得出当前是哪一项。还没实现的项和整组禁用时按下都不缩。
 
 ### 输入框（单行）
 
-高 28px，`px-2`，`text-sm`，底 `--surface`，1px `--line-field` 边，`rounded-sm`。占位符 `--ink-muted`。聚焦时边框换成 `--accent`。取自 Zed 的搜索框。
+高 28px，`px-2`，`text-sm`，底 `--surface`，1px `--line-field` 边，`rounded-squircle-sm`。占位符 `--ink-muted`。聚焦时边框换成 `--accent`。取自 Zed 的搜索框。
 
 ### 代码面板
 
@@ -367,18 +369,18 @@ JSON 工具的输入和输出、Markdown 工具的源码区都用它。CodeMirro
 
 首页每个工具一张卡片，点进对应工具。样式取自 Zed docs 页面底部的"上一页 / 下一页"按钮，那是 Zed 里唯一一种可点击的块状链接。
 
-- 底 `--card`，1px `--card-line` 边，`rounded-sm`，内边距 16px。
+- 底 `--card`，1px `--card-line` 边，`rounded-squircle-sm`，内边距 16px。
 - 工具名 `text-base`、`--accent`；简介在下方 4px，`text-sm`、`--ink`。
 - 悬停：底 `--card-hover`，边 `--card-line-hover`。
 - 卡片之间间距 16px。卡片宽度留给实施阶段。
 
 ### 行内代码
 
-`font-mono`，字号 0.875em，`--code-ink`，底 `--accent-soft`，内边距 0.1em 0.3em，`rounded-xs`。取自 Zed。
+`font-mono`，字号 0.875em，`--code-ink`，底 `--accent-soft`，内边距 0.1em 0.3em，`rounded-squircle-xs`。取自 Zed。
 
 ### 快捷键
 
-`font-mono text-xs`，`--ink-strong`，底 `--key`，1px `--key-line` 边，`rounded-sm`，`px-1`，`inset-shadow-key`。用 `<kbd>`。欢迎页的操作项可以在右侧带一个，见"欢迎页与拖放"。
+`font-mono text-xs`，`--ink-strong`，底 `--key`，1px `--key-line` 边，`rounded-squircle-sm`，`px-1`，`inset-shadow-key`。用 `<kbd>`。欢迎页的操作项可以在右侧带一个，见"欢迎页与拖放"。
 
 ### 链接
 
@@ -433,7 +435,7 @@ Markdown 工具的预览区用它，照 Zed docs 的正文样式。内容放在�
 | 标题 | 居中，`font-serif text-3xl`，`--ink-title`。用 h2，header 里的工具名已经是 h1 |
 | 副标题 | 居中，标题下方 8px，`--ink-muted` |
 | 分组标签 | 副标题下方 32px，`font-mono text-xs` 大写，`--ink-muted`；右侧一条 `--line-soft` 线，间隔 12px。取自 Zed |
-| 操作项 | 分组标签下方 8px，项与项之间 4px。每项高 32px，`px-2`，`rounded-sm`，`--ink`；图标 16px、`--ink-muted`，和文字间隔 12px；悬停底 `--paper-hover`。字号和间距照 Zed 欢迎页的列表，比普通按钮大。有对应按键的项在右侧放一个"快捷键"，Zed 的欢迎页也是这样；只放真能用的按键（⌘N、⌘O 被浏览器占着，所以 Markdown 没有） |
+| 操作项 | 分组标签下方 8px，项与项之间 4px。每项高 32px，`px-2`，`rounded-squircle-sm`，`--ink`；图标 16px、`--ink-muted`，和文字间隔 12px；悬停底 `--paper-hover`。字号和间距照 Zed 欢迎页的列表，比普通按钮大。有对应按键的项在右侧放一个"快捷键"，Zed 的欢迎页也是这样；只放真能用的按键（⌘N、⌘O 被浏览器占着，所以 Markdown 没有） |
 | 提示行 | 操作项下方 32px，居中，`text-sm`，`--ink-muted` |
 
 各工具的文案：

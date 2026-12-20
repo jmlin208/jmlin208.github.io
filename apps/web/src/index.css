@@ -188,6 +188,32 @@
   --inset-shadow-key: inset 0 -1px 0 var(--key-shadow);
 }
 
+/* 圆角：支持的浏览器用 macOS 式的连续曲率圆角（目前只有 Chromium），其他浏览器是普通圆角。
+   同样半径下 squircle 显得更方，所以支持时半径翻倍：8px 削掉的角和 4px 普通圆角差不多，只是过渡更顺。
+   改 --squircle-sm 时同步 packages/ui/src/squircle.ts */
+:root {
+  --squircle-sm: 0.25rem;
+  --squircle-xs: 0.125rem;
+}
+
+@supports (corner-shape: squircle) {
+  :root {
+    --squircle-sm: 0.5rem;
+    --squircle-xs: 0.25rem;
+  }
+}
+
+/* corner-shape 不支持的浏览器会忽略，不用放进 @supports */
+@utility rounded-squircle-sm {
+  border-radius: var(--squircle-sm);
+  corner-shape: squircle;
+}
+
+@utility rounded-squircle-xs {
+  border-radius: var(--squircle-xs);
+  corner-shape: squircle;
+}
+
 @layer base {
   /* Tailwind 4 去掉了按钮默认的手型，这里加回来。禁用的按钮由组件写 cursor-not-allowed，工具类优先级更高 */
   button:not(:disabled),

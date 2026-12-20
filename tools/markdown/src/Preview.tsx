@@ -134,7 +134,7 @@ const components: Components = {
         className={
           inBlock
             ? className
-            : "rounded-xs bg-accent-soft px-[0.3em] py-[0.1em] font-mono text-[0.875em] text-code-ink"
+            : "rounded-squircle-xs bg-accent-soft px-[0.3em] py-[0.1em] font-mono text-[0.875em] text-code-ink"
         }
       />
     );

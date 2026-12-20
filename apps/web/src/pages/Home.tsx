@@ -11,7 +11,7 @@ export function Home() {
           <Link
             key={tool.id}
             to={`/tools/${tool.id}`}
-            className="block rounded-sm border border-card-line bg-card p-4 transition-colors duration-100 hover:border-card-line-hover hover:bg-card-hover"
+            className="block rounded-squircle-sm border border-card-line bg-card p-4 transition-colors duration-100 hover:border-card-line-hover hover:bg-card-hover"
           >
             <div className="text-base text-accent">{tool.name}</div>
             <p className="mt-1 text-sm text-ink">{tool.description}</p>

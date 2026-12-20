@@ -67,7 +67,7 @@ GitHub Pages 没有 SPA 回退，直接打开 `/tools/json` 这类地址时返�
 
 - 全站的颜色、字体、投影变量都在 `apps/web/src/index.css`，通过 `@theme inline` 生成 `bg-paper`、`text-ink`、`text-accent`、`border-code-line`、`shadow-card` 这类语义类名。用这些语义类，不要用 Tailwind 自带的色板（`blue-600` 之类）。
 - 工具包和 `ui` 包直接写 Tailwind 类名，不带自己的 CSS。能生效是因为 `index.css` 里有 `@source` 扫描 `packages/ui/src`、`packages/editor/src` 和 `tools/`；如果在别的目录新建包，要补一条 `@source`。
-- 设计规范在 `docs/ui-scheme.md`（参照 zed.dev/docs）和 `docs/paper-background.md`，改界面前先看。要点：只有一个蓝色强调色（报错用红色）；标题用 `font-serif`，全站 400 字重；只用硬边投影，不用模糊投影；圆角只用 `rounded-xs`/`rounded-sm`（代码面板直角）；间距只用 1、1.5、2、3、4、6、8 这几档，不写任意值；过渡统一 100ms。深色模式的值文档里已备好，但当前未启用。
+- 设计规范在 `docs/ui-scheme.md`（参照 zed.dev/docs）和 `docs/paper-background.md`，改界面前先看。要点：只有一个蓝色强调色（报错用红色）；标题用 `font-serif`，全站 400 字重；只用硬边投影，不用模糊投影；有圆角的地方只用 `rounded-squircle-xs`/`rounded-squircle-sm`（`index.css` 里的 `@utility`，Chrome 下是 macOS 式的 squircle，其他浏览器是普通圆角），不直接用 `rounded-xs`/`rounded-sm`；代码面板直角；间距只用 1、1.5、2、3、4、6、8 这几档，不写任意值；过渡统一 100ms。深色模式的值文档里已备好，但当前未启用。
 
 ## 共用编辑器
 
