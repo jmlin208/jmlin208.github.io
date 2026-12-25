@@ -58,11 +58,12 @@ export function ToggleGroup<T extends string>({
       role="group"
       aria-label={label}
       title={title}
-      className={`flex items-center gap-1 ${disabled ? "opacity-50" : ""}`}
+      className={`isolate flex items-center gap-1 ${disabled ? "opacity-50" : ""}`}
     >
       {options.map((option) => {
-        // 文字压在滑块上面
-        const text = <span className="relative">{option.label}</span>;
+        // 文字压在滑块上面。z-10 是因为滑块滑向后一项时已经是后一项的子元素，
+        // 不抬高会盖住前一项的文字；整组的 isolate 把这个 z-10 关在组内
+        const text = <span className="relative z-10">{option.label}</span>;
 
         if (option.comingSoon) {
           // 用 aria-disabled 而不是 disabled：有的浏览器在禁用按钮上不显示 title

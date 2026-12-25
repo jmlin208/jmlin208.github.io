@@ -121,14 +121,16 @@ export function Select<T extends string>({ label, value, options, onChange }: Se
                           transition={{ type: "spring", duration: 0.2, bounce: 0 }}
                         />
                       )}
+                      {/* 内容都加 z-10：高亮块滑向下一项时已经是下一项的子元素，
+                          不抬高的话它会盖住这一项的图标和文字，看着像闪了一下 */}
                       {option.icon && (
                         <Icon
                           icon={option.icon}
-                          className="relative text-ink-muted group-data-selected:text-accent"
+                          className="relative z-10 text-ink-muted group-data-selected:text-accent"
                         />
                       )}
-                      <Base.ItemText className="relative">{option.label}</Base.ItemText>
-                      <Base.ItemIndicator className="relative ml-auto flex pl-3">
+                      <Base.ItemText className="relative z-10">{option.label}</Base.ItemText>
+                      <Base.ItemIndicator className="relative z-10 ml-auto flex pl-3">
                         <Icon icon={Check} />
                       </Base.ItemIndicator>
                     </Base.Item>
