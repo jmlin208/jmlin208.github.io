@@ -214,6 +214,12 @@
   corner-shape: squircle;
 }
 
+/* 面板左外侧窄栏（Panel 的 aside）的宽度：最宽 48px，页边距不够时跟着收窄，不伸出窗口。
+   100% 是面板宽度，面板单独居中时括号里正好是一侧的页边距 */
+@utility w-aside {
+  width: min(3rem, (100vw - 100%) / 2);
+}
+
 @layer base {
   /* Tailwind 4 去掉了按钮默认的手型，这里加回来。禁用的按钮由组件写 cursor-not-allowed，工具类优先级更高 */
   button:not(:disabled),

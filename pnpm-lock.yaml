@@ -290,6 +290,9 @@ importers:
 
   tools/markdown:
     dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@codemirror/lang-markdown':
         specifier: 'catalog:'
         version: 6.5.3

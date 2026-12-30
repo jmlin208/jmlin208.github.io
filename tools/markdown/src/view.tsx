@@ -3,7 +3,7 @@ import { Panel, ToggleGroup, useFileDrop } from "@pocket/ui";
 import { useCallback, useDeferredValue, useEffect, useRef, useState } from "react";
 import { inputSetup } from "./editor-setup";
 import { readMarkdownFile } from "./file";
-import { Preview } from "./Preview";
+import { PreviewPanel } from "./PreviewPanel";
 import { Welcome } from "./Welcome";
 
 type Mode = "split" | "preview";
@@ -75,12 +75,13 @@ export default function MarkdownView({
     </>
   );
 
-  // grid-cols-1 即 minmax(0, 1fr)：列宽不随长代码行增长，超出的在面板内滚动
+  // grid-cols-1 即 minmax(0, 1fr)：列宽不随长代码行增长，超出的在面板内滚动。
+  // 左右并排时间隔放宽到 48px，中间要挂预览的标题导航
   return (
     <div
       className={
         split
-          ? "relative grid h-full grid-cols-1 gap-6 md:grid-cols-2"
+          ? "relative grid h-full grid-cols-1 gap-6 md:grid-cols-2 md:gap-12"
           : "relative grid h-full grid-cols-1"
       }
     >
@@ -90,12 +91,7 @@ export default function MarkdownView({
           <CodeInput ref={editor} value={source} onChange={handleChange} extensions={inputSetup} />
         </Panel>
       </div>
-      <Panel title="Preview" actions={previewActions}>
-        {/* tabIndex 让键盘也能滚动；焦点由面板边框表现 */}
-        <div tabIndex={0} className="h-full overflow-auto p-6 outline-hidden">
-          <Preview source={deferred} />
-        </div>
-      </Panel>
+      <PreviewPanel source={deferred} actions={previewActions} />
       {/* 不拦鼠标事件，拖放照常落到下面的元素上 */}
       {dragging && (
         <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center border border-accent bg-paper/90 text-accent">

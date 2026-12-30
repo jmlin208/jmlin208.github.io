@@ -3,6 +3,7 @@ import { Check, ChevronDown, type LucideIcon } from "lucide-react";
 import { AnimatePresence, motion, type Transition } from "motion/react";
 import { useCallback, useId, useState } from "react";
 import { Icon } from "./Icon";
+import { SlidingHighlight } from "./SlidingHighlight";
 
 export type SelectOption<T extends string> = {
   value: T;
@@ -114,15 +115,8 @@ export function Select<T extends string>({ label, value, options, onChange }: Se
                       value={option.value}
                       className="group relative flex h-7 cursor-pointer items-center gap-1.5 rounded-squircle-xs px-2 text-sm text-ink outline-none select-none data-selected:text-accent"
                     >
-                      {option.value === highlighted && (
-                        <motion.span
-                          layoutId={highlightId}
-                          className="absolute inset-0 rounded-squircle-xs bg-paper-hover"
-                          transition={{ type: "spring", duration: 0.2, bounce: 0 }}
-                        />
-                      )}
-                      {/* 内容都加 z-10：高亮块滑向下一项时已经是下一项的子元素，
-                          不抬高的话它会盖住这一项的图标和文字，看着像闪了一下 */}
+                      {option.value === highlighted && <SlidingHighlight id={highlightId} />}
+                      {/* 内容都加 z-10，压在滑动的高亮块上面 */}
                       {option.icon && (
                         <Icon
                           icon={option.icon}

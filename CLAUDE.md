@@ -67,7 +67,8 @@ GitHub Pages 没有 SPA 回退，直接打开 `/tools/json` 这类地址时返�
 
 - 全站的颜色、字体、投影变量都在 `apps/web/src/index.css`，通过 `@theme inline` 生成 `bg-paper`、`text-ink`、`text-accent`、`border-code-line`、`shadow-card` 这类语义类名。用这些语义类，不要用 Tailwind 自带的色板（`blue-600` 之类）。
 - 工具包和 `ui` 包直接写 Tailwind 类名，不带自己的 CSS。能生效是因为 `index.css` 里有 `@source` 扫描 `packages/ui/src`、`packages/editor/src` 和 `tools/`；如果在别的目录新建包，要补一条 `@source`。
-- 设计规范在 `docs/ui-scheme.md`（参照 zed.dev/docs）和 `docs/paper-background.md`，改界面前先看。要点：只有一个蓝色强调色（报错用红色）；标题用 `font-serif`，全站 400 字重；只用硬边投影，不用模糊投影；有圆角的地方只用 `rounded-squircle-xs`/`rounded-squircle-sm`（`index.css` 里的 `@utility`，Chrome 下是 macOS 式的 squircle，其他浏览器是普通圆角），不直接用 `rounded-xs`/`rounded-sm`；代码面板直角；间距只用 1、1.5、2、3、4、6、8 这几档，不写任意值；过渡统一 100ms。深色模式的值文档里已备好，但当前未启用。
+- 设计规范在 `docs/ui-scheme.md`（参照 zed.dev/docs）和 `docs/paper-background.md`，改界面前先看。要点：只有一个蓝色强调色（报错用红色）；标题用 `font-serif`，全站 400 字重；只用硬边投影，不用模糊投影；有圆角的地方只用 `rounded-squircle-xs`/`rounded-squircle-sm`（`index.css` 里的 `@utility`，Chrome 下是 macOS 式的 squircle，其他浏览器是普通圆角），不直接用 `rounded-xs`/`rounded-sm`；代码面板直角；间距只用 1、1.5、2、3、4、6、8 这几档（48px 的 12 只给 Markdown 两个面板之间用），不写任意值；过渡统一 100ms。深色模式的值文档里已备好，但当前未启用。
+- 下拉、菜单、弹层列表这类竖排选项，指到哪一项用会滑动的高亮块表示，这是组件库的基础效果，不给每项写 `hover:bg-*`。自带高亮状态的组件（如 `Select`）用 `@pocket/ui` 的 `SlidingHighlight`，普通列表用 `useSlidingHighlight`。规则见 `docs/ui-scheme.md`"滑动高亮"一节。
 
 ## 共用编辑器
 
@@ -105,6 +106,14 @@ CodeMirror 很重，只能从工具的 `./view` 一侧引用，不能进 `.` 入
 预览用 react-markdown 渲染成 React 元素，`Preview.tsx` 里给每种元素挂 Tailwind 类名，样式见 `docs/ui-scheme.md`"Markdown 正文"一节。内嵌 HTML 故意不渲染，所以不需要消毒库：`remarkRawHtml` 把成块的 HTML 改成代码块、去掉注释，行内的由 react-markdown 转成文字。要支持渲染的话得同时加 rehype-raw 和 rehype-sanitize。
 
 代码块用 rehype-highlight 着色，配色写在 `Preview.tsx` 的 `codeColors`，类名必须写全，Tailwind 才扫得到。
+
+预览面板左外侧的标题导航（一排小横线，展开后是标题列表）在 `OutlineRail.tsx`，测量标题和监听滚动在 `PreviewPanel.tsx`，位置换算是纯函数，在 `outline.ts`。样式见 `docs/ui-scheme.md`"标题导航"一节。下面几处不要改掉：
+
+- 横线挂在 `Panel` 的 `aside` 里，在滚动容器外面，所以滚轮要转给预览。这里用原生监听：React 的 `onWheel` 拦不住默认行为，Mac 上整页会跟着回弹。
+- 每个标题的 `target` 既是跳转位置，也用来判断读到哪一节。最后一屏的标题滚不到顶部，`target` 会按比例压进剩下的滚动范围，这样点哪个就亮到哪个。
+- 源码变化和 `ResizeObserver` 都会触发重新测量。只改标题文字时尺寸可能不变，图片晚加载时源码没变，缺哪个都会漏。
+- 列表收起时，焦点还在列表里才交给预览区。总是交过去的话，正在源码里打字的人按一下 Esc 就丢了光标。
+- 鼠标停 100ms 才展开。横线在源码和预览之间，去掉的话鼠标每次路过都会闪一下。
 
 remark 这套管线是递归的，嵌套极深的输入（比如一行几千个 `>`）会栈溢出。`PreviewBoundary` 接住渲染错误，只在预览区报错；没有它整页会白屏、源码丢失。
 

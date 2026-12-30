@@ -19,9 +19,11 @@ type PanelProps = PanelLabelProps & {
   children: ReactNode;
   className?: string;
   error?: boolean;
+  // 挂在面板左外侧的窄栏，和面板等高，不占面板宽度
+  aside?: ReactNode;
 };
 
-export function Panel({ title, children, className, error, actions }: PanelProps) {
+export function Panel({ title, children, className, error, actions, aside }: PanelProps) {
   const state = error
     ? "border-danger-line shadow-card-danger"
     : "border-code-line shadow-card focus-within:border-accent";
@@ -29,10 +31,14 @@ export function Panel({ title, children, className, error, actions }: PanelProps
   return (
     <div className={`flex min-h-0 flex-col ${className ?? ""}`.trim()}>
       <PanelLabel title={title} actions={actions} />
-      <div
-        className={`min-h-0 flex-1 overflow-hidden border bg-surface transition-all duration-100 ${state}`}
-      >
-        {children}
+      <div className="relative min-h-0 flex-1">
+        {/* 放在边框那层外面，不然会被 overflow-hidden 裁掉 */}
+        {aside && <div className="absolute inset-y-0 right-full w-aside">{aside}</div>}
+        <div
+          className={`h-full overflow-hidden border bg-surface transition-all duration-100 ${state}`}
+        >
+          {children}
+        </div>
       </div>
     </div>
   );
